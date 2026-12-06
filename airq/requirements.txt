@@ -1,0 +1,12 @@
+pandas
+numpy
+scipy
+matplotlib
+seaborn
+scikit-learn
+openpyxl
+joblib
+fastapi
+uvicorn
+requests
+# optional: xgboost (analysis.py adds it to the comparison automatically if installed)

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>
+            Campus Library Reservation Desk
+        </title>
+        <link rel="stylesheet" href="style.css">
+        <script src="script.js" defer>
+        </script>
+    </head>
+    <body>
+        <header>
+            <p>
+                KMIT • JAVASCRIPT LAB
+            </p>
+            <h1>
+                Campus Library Reservation Desk
+            </h1>
+            <p>
+                Load a book, select it, and simulate a reservation.
+            </p>
+        </header>
+        <main>
+            <section>
+                <h2>
+                    Book catalogue
+                </h2>
+                <button id="loadBtn">
+                    Load Books
+                </button>
+                <p id="loadStatus" role="status">
+                    Click Load Books to begin.
+                </p>
+                <div id="bookList">
+                </div>
+            </section>
+            <section>
+                <h2>
+                    Selected book
+                </h2>
+                <dl>
+                    <dt>
+                        Title
+                    </dt>
+                    <dd id="selectedTitle">
+                        No book selected
+                    </dd>
+                    <dt>
+                        Category
+                    </dt>
+                    <dd id="selectedCategory">
+                        -
+                    </dd>
+                    <dt>
+                        Availability
+                    </dt>
+                    <dd id="selectedAvailability">
+                        -
+                    </dd>
+                </dl>
+                <label for="studentName">
+                    Student name
+                </label>
+                <input id="studentName" type="text" placeholder="Enter your name" autocomplete="off">
+                <div class="actions">
+                    <button id="checkBtn" disabled>
+                        Check Availability
+                    </button>
+                    <button id="reserveBtn" disabled>
+                        Reserve Book
+                    </button>
+                </div>
+                <p id="status" role="status" aria-live="polite">
+                </p>
+            </section>
+            <section class="history">
+                <h2>
+                    Reservation history
+                </h2>
+                <p>
+                    Total reservations:
+                    <strong id="reservationCount">
+                        0
+                    </strong>
+                </p>
+                <ul id="historyList">
+                </ul>
+            </section>
+        </main>
+    </body>
+</html>

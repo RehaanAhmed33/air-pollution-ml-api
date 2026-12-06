@@ -1,0 +1,9 @@
+<assembly xmlns='urn:schemas-microsoft-com:asm.v1' manifestVersion="1.0">
+  <assemblyIdentity type="win32" processorArchitecture="AMD64" name="odis.bs.win" version="1.0.0.0"/>
+  <file name="msvcp140.dll"/>
+  <file name="vcruntime140.dll"/>
+  <file name="vcruntime140_1.dll"/>
+  <file name="AdHttpLib.dll"/>
+  <file name="AdpSDKCore.dll"/>
+  <file name="AdpSDKWrapper.dll"/>
+</assembly>

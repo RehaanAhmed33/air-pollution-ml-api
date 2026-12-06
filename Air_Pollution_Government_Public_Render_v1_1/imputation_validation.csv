@@ -1,0 +1,9 @@
+variable,n_holdout,knn_mae,median_mae,preferred
+Dust_ugm3,120,8.98246077120752,11.425,historical analogues
+PM10_ugm3,120,10.010411595362163,29.659166666666668,historical analogues
+CO_ugm3,120,100.08498045633267,235.81666666666666,historical analogues
+NO2_ugm3,120,5.8795048041491444,12.715833333333334,historical analogues
+SO2_ugm3,120,5.385530936829856,13.035000000000002,historical analogues
+O3_ugm3,120,16.264275902015893,34.525,historical analogues
+Humidity_Percent,120,7.959116853101538,16.925,historical analogues
+Temp_2m_C,120,1.9228969529937103,5.689166666666667,historical analogues

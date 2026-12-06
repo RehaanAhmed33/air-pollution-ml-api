@@ -1,0 +1,6 @@
+Model,Val RMSE,MAE,MSE,RMSE,R2
+Persistence baseline (CO[t-1]),0.8853,0.5222,0.6461,0.8038,0.6118
+Linear Regression,0.8141,0.4344,0.3783,0.6151,0.7727
+Random Forest,0.8069,0.4043,0.3368,0.5804,0.7976
+Gradient Boosting,0.816,0.4337,0.3704,0.6086,0.7775
+HistGradientBoosting (XGBoost substitute),0.7838,0.3909,0.3174,0.5634,0.8093

@@ -1,0 +1,4 @@
+# OPTIONAL: local inference from the archived XGBoost bundle.
+-r requirements_web.txt
+scikit-learn>=1.7,<2
+xgboost>=2.1,<4

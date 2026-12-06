@@ -79,15 +79,39 @@ def parse_datetime(text: str | None, end_of_day: bool = False):
         raise ValueError(f'Invalid date "{text}". Use YYYY-MM-DD.') from None
 
 
+def public_demo_enabled() -> bool:
+    """This public-only release always uses the bundled read-only archive.
+
+    The private MySQL edition remains on the government-final-v5.3 branch.
+    An inherited Render environment variable cannot switch this public release
+    to MySQL.
+    """
+    return True
+
+
 @contextmanager
 def database():
-    """Open a MySQL connection using the existing mysql_store configuration."""
+    """Use immutable bundled archive in public mode; leave local MySQL code available."""
+    if public_demo_enabled():
+        import sqlite3
+        db_file = ROOT / 'migration' / 'legacy_sqlite_backup.db'
+        if not db_file.is_file():
+            raise RuntimeError('The bundled archived station snapshot is missing.')
+        # Open for read-only access. No writeable database service is needed.
+        con = sqlite3.connect(db_file.as_uri() + '?mode=ro', uri=True, check_same_thread=False)
+        con.row_factory = sqlite3.Row
+        try:
+            yield con
+        finally:
+            con.close()
+        return
+
     from mysql_store import connect
     try:
         con = connect()
     except (RuntimeError, ValueError):
         raise
-    except Exception as exc:  # driver/network errors, without leaking credentials
+    except Exception as exc:
         raise RuntimeError(f'MySQL connection failed ({type(exc).__name__}). '
                            'Check that the server is running and MYSQL_* variables are set.') from None
     try:
@@ -97,6 +121,21 @@ def database():
 
 
 def query(con, sql, params=()):
+    """Parameterized select; translate MySQL markers for bundled read-only SQLite."""
+    import sqlite3
+    if isinstance(con, sqlite3.Connection):
+        try:
+            # Original SQL uses MySQL %s bind markers.
+            # SQLite needs ? parameters and a single-character LIKE escape.
+            statement = sql.replace('%s', '?').replace("ESCAPE '\\\\'", "ESCAPE '\\'")
+            cursor = con.execute(statement, tuple(params))
+            try:
+                return [dict(row) for row in cursor.fetchall()]
+            finally:
+                cursor.close()
+        except sqlite3.Error as exc:
+            raise RuntimeError(f'Bundled station archive query failed ({type(exc).__name__}).') from None
+
     from mysql_store import fetch_all
     try:
         return fetch_all(con, sql, params)
@@ -111,9 +150,16 @@ def db_status() -> dict:
     try:
         with database() as con:
             counts = {}
-            for table in ('stations', 'readings', 'snapshots', 'research_notes'):
+            tables = ('stations', 'readings', 'snapshots') if public_demo_enabled() else (
+                'stations', 'readings', 'snapshots', 'research_notes')
+            for table in tables:
                 counts[table] = int(query(con, f'SELECT COUNT(*) AS n FROM {table}')[0]['n'])
-        return {'connected': True, 'database': os.environ.get('MYSQL_DATABASE', 'air_pollution_monitoring'),
+            if public_demo_enabled():
+                counts['research_notes'] = 0
+        return {'connected': True, 'database': (
+                    'Bundled read-only station snapshot' if public_demo_enabled()
+                    else os.environ.get('MYSQL_DATABASE', 'air_pollution_monitoring')),
+                'mode': 'public-read-only' if public_demo_enabled() else 'mysql',
                 'counts': counts}
     except (RuntimeError, ValueError) as exc:
         return {'connected': False, 'error': str(exc)}
@@ -432,7 +478,7 @@ def live_weather(lat: float, lon: float) -> dict:
 
 
 def location_suggestions(query_text: str, limit: int = 80) -> list[dict]:
-    """Instant lookup against curated cities and *real* MySQL station coordinates.
+    """Instant lookup against curated cities and archived station coordinates.
 
     No public geocoder is called on keystrokes. A city suggestion is only a
     representative point, while an archive station has an actual stored

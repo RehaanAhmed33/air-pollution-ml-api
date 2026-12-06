@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "title": "JavaScript Basics",
+        "category": "Programming",
+        "available": true
+    },
+    {
+        "id": 2,
+        "title": "Python Starter",
+        "category": "Programming",
+        "available": false
+    },
+    {
+        "id": 3,
+        "title": "Everyday Science",
+        "category": "Science",
+        "available": true
+    },
+    {
+        "id": 4,
+        "title": "Space Explorer",
+        "category": "Science",
+        "available": false
+    },
+    {
+        "id": 5,
+        "title": "Creative Thinking",
+        "category": "General",
+        "available": true
+    },
+    {
+        "id": 6,
+        "title": "Communication Skills",
+        "category": "General",
+        "available": true
+    }
+]

@@ -1,0 +1,4 @@
+method,column,n,MAE,RMSE,R2
+Saved model,predicted,118311,1.78212,3.92006,0.97853
+Persistence,persistence_pred,118311,2.34405,4.49098,0.97183
+Seasonal naive (24h),seasonal_pred,118311,8.55618,13.76445,0.73535

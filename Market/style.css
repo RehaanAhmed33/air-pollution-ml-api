@@ -1,0 +1,28 @@
+body {
+    background-color: #f2f4f8;
+    font-family: Arial, sans-serif;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+h2 {
+    font-weight: bold;
+}
+
+table {
+    text-align: center;
+}
+
+th {
+    white-space: nowrap;
+}
+
+td {
+    font-size: 14px;
+}
+
+button {
+    font-weight: bold;
+}

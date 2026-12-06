@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Exam: Event Handling in JavaScript</title>
+<style>
+  :root {
+    --bg: #ffffff; --ink: #1c2230; --muted: #5d6677; --line: #cfd5e0; --soft: #f3f5f9;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14181f; --ink: #e4e8f0; --muted: #9aa3b5; --line: #323a4c; --soft: #1e2431; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.55 "Segoe UI", system-ui, sans-serif; }
+  .paper { max-width: 900px; margin: 0 auto; padding: 28px 24px 60px; }
+  .head { text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+  .head h1 { font-size: 1.25rem; margin: 0; letter-spacing: 0.4px; }
+  .head p { margin: 2px 0; }
+  .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 600; margin-top: 8px; }
+  .student { display: flex; gap: 30px; flex-wrap: wrap; margin: 14px 0; }
+  .student span { flex: 1; min-width: 220px; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+  h2 { font-size: 1.1rem; margin: 30px 0 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .q { margin: 22px 0; padding-bottom: 18px; border-bottom: 1px dashed var(--line); break-inside: avoid-page; }
+  .q-title { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 1.02rem; }
+  .q ol, .q ul { margin: 6px 0; padding-left: 24px; }
+  .q li { margin-bottom: 4px; }
+  .mk { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.9em; background: var(--soft); padding: 0 4px; border-radius: 3px; }
+  pre { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-size: 0.88rem; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  kbd { font-family: Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 4px; padding: 0 6px; background: var(--soft); }
+
+  /* ---------- Mock-up "screenshots" (always light, like a screenshot) ---------- */
+  .shot { margin: 12px 0 4px; }
+  .shot-cap { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+  .mock {
+    color: #1c2230; background: #eef1f6; border: 1px solid #b9c1d0; border-radius: 8px;
+    padding: 12px; font-size: 13.5px; line-height: 1.4;
+  }
+  .mock .bar { background: #2b3f7a; color: #fff; padding: 8px 12px; border-radius: 6px 6px 0 0; margin: -12px -12px 10px; display: flex; gap: 10px; align-items: center; }
+  .mock .bar b { margin-right: auto; }
+  .mock .pnl { background: #fff; border: 1px solid #d2d8e3; border-radius: 6px; padding: 10px; }
+  .mock .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+  .mock .btn { display: inline-block; border: 1px solid #c9cfdb; border-radius: 5px; padding: 2px 9px; background: #fff; margin: 2px 4px 2px 0; color: #1c2230; }
+  .mock .btn.pri { background: #2b3f7a; color: #fff; border-color: #2b3f7a; }
+  .mock .btn.sel { background: #e86a33; color: #fff; border-color: #e86a33; font-weight: 600; }
+  .mock .btn.dis { opacity: 0.45; }
+  .mock .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mock .card { background: #f4f6fa; border: 1px solid #d2d8e3; border-radius: 6px; padding: 7px 8px; }
+  .mock .card .tag { font-size: 11px; color: #5d6677; border: 1px solid #d2d8e3; border-radius: 8px; padding: 0 6px; background: #fff; }
+  .mock .card b { display: block; margin-top: 3px; }
+  .mock .card i { font-style: normal; color: #5d6677; font-size: 12px; display: block; }
+  .mock .info { background: #f4f6fa; border-left: 4px solid #e86a33; padding: 5px 8px; margin-top: 8px; }
+  .mock .mono { font-family: Consolas, monospace; font-size: 12.5px; }
+  .mock .li { border-bottom: 1px solid #d2d8e3; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; }
+  .mock .li.star { background: #fff3e8; font-weight: 600; }
+  .mock .li.star::before { content: "\2605"; color: #e86a33; margin-right: 6px; }
+  .mock .li .x { color: #b3261e; border: 1px solid #c9cfdb; border-radius: 5px; padding: 0 8px; background: #fff; font-weight: normal; margin-left: auto; }
+  .mock .err { color: #b3261e; font-weight: 600; }
+  .mock .ok { color: #1d7a45; font-weight: 600; }
+  .mock .muted { color: #5d6677; }
+  .mock .fld { padding: 4px 6px; border-radius: 5px; margin-bottom: 4px; }
+  .mock .fld.act { background: #fff3e8; }
+  .mock .fld label { display: flex; justify-content: space-between; font-weight: 600; font-size: 12.5px; }
+  .mock .inp { border: 1px solid #c9cfdb; border-radius: 5px; padding: 3px 8px; background: #fff; min-height: 26px; }
+  .mock .inp.bad { border-color: #b3261e; background: #fdecea; }
+  .mock .shade { background: rgba(16, 22, 38, 0.62); border-radius: 6px; padding: 20px; position: relative; }
+  .mock .box { background: #fff; border-radius: 6px; padding: 10px 12px; max-width: 300px; margin: 0 auto; }
+  .mock .dim { opacity: 0.4; filter: grayscale(1); }
+  .mock .hl { outline: 3px solid #d0342c; outline-offset: 2px; border-radius: 4px; }
+  .mock .note { display: inline-block; background: #d0342c; color: #fff; font-size: 11.5px; font-weight: 600; border-radius: 4px; padding: 1px 6px; }
+  .mock .help { background: #fff3e8; padding: 6px 10px; margin: -10px -12px 10px; border-bottom: 1px solid #d2d8e3; }
+  .mock .id { font-family: Consolas, monospace; font-size: 11px; color: #2b3f7a; background: #e3e8f5; border-radius: 3px; padding: 0 4px; }
+  .mock .bar .id { background: #ffffff; }
+  .mock .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 4px 0; }
+
+  @media print {
+    body { font-size: 13px; }
+    .paper { padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+
+  <div class="head">
+    <h1>KESHAV MEMORIAL INSTITUTE OF TECHNOLOGY</h1>
+    <p>Laboratory Examination: Event Handling in JavaScript</p>
+    <div class="meta"><span>Time: 2 hours</span><span>Maximum marks: 50</span></div>
+  </div>
+
+  <div class="student">
+    <span>Name:</span>
+    <span>Roll number:</span>
+  </div>
+
+  <h2>Instructions</h2>
+  <ol>
+    <li>You are given three files: <code>index.html</code>, <code>style.css</code> and <code>script.js</code>. Write <b>all</b> your code in <code>script.js</code>. Do not change <code>index.html</code> or <code>style.css</code>.</li>
+    <li>To change how something looks, add or remove one of these classes: <code>selected</code>, <code>hidden</code>, <code>starred</code>, <code>open</code>, <code>error</code>, <code>success</code>, <code>active-field</code>, <code>disabled</code>.</li>
+    <li>Use <code>addEventListener</code> for every listener, except where a question says otherwise.</li>
+    <li>Do <b>not</b> use <code>setTimeout</code>, <code>setInterval</code>, promises, <code>async</code> or <code>fetch</code>.</li>
+    <li>Use <code>textContent</code>, not <code>innerHTML</code>, for anything the user typed.</li>
+    <li>Use the exact function names, messages and formats given in the questions. Messages are shown in <i>italics</i>.</li>
+    <li>The browser Console (F12) must show no errors. A question whose code causes a Console error earns at most half its marks.</li>
+    <li>The pictures are drawings of the expected result. A <span style="outline:3px solid #d0342c;padding:0 4px;border-radius:3px">red outline</span> marks the part the question changes; it is not part of the page.</li>
+    <li>Questions build on each other. Answer them in order. Part B is answered as comments at the end of <code>script.js</code>.</li>
+  </ol>
+
+  <h2>The page</h2>
+  <p>The page lets a student pick Tech Fest events, see their schedule and total fee, and register. The ids and classes you will need are labelled.</p>
+  <div class="shot">
+    <div class="mock">
+      <div class="bar"><b>KMIT Tech Fest 2026</b> <span class="btn">Help</span><span class="id">#helpBtn</span> &#9744; Registrations closed <span class="id">#closedToggle</span></div>
+      <div class="two">
+        <div class="pnl">
+          <b>Events</b>
+          <div class="row"><span class="btn sel">All</span><span class="btn">Coding</span><span class="btn">Robotics</span><span class="btn">Design</span><span class="id">#tabs .tab</span></div>
+          <div class="grid">
+            <div class="card"><span class="tag">Coding</span><b>Code Sprint</b><i>10:00 AM, Lab 1</i><i>Rs 100</i></div>
+            <div class="card"><span class="tag">Coding</span><b>Bug Hunt</b><i>2:00 PM, Lab 2</i><i>Rs 50</i></div>
+            <div class="card"><span class="tag">Robotics</span><b>Robo Race</b><i>11:00 AM, Ground</i><i>Rs 150</i></div>
+          </div>
+          <div class="muted" style="margin-top:4px">... six cards in total, inside <span class="id">#events</span>, each a <span class="id">.event-card</span></div>
+          <div class="info">Point at an event to see what it is about. <span class="id">#hoverInfo</span></div>
+          <div class="info mono">target: - | currentTarget: - <span class="id">#eventInfo</span></div>
+        </div>
+        <div class="pnl">
+          <b>My schedule</b>
+          <div class="muted">No events yet. Click an event to add it. <span class="id">#emptyMsg</span></div>
+          <div class="muted" style="margin:6px 0">(event list) <span class="id">#scheduleList</span></div>
+          <div><b>Events: 0 | Total fee: Rs 0</b> <span class="id">#count</span> <span class="id">#totalFee</span></div>
+          <div class="row"><span class="btn pri">Register</span><span class="id">#registerBtn</span><span class="btn">Clear schedule</span><span class="id">#clearBtn</span></div>
+          <div class="muted">(messages) <span class="id">#status</span></div>
+          <div class="row" style="border-top:1px dashed #d2d8e3;padding-top:6px"><span class="btn">Claim free fest T-shirt</span><span class="id">#tshirtBtn</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="shot-cap">The main page.</div>
+  </div>
+
+  <div class="shot">
+    <div class="mock">
+      <div class="shade">
+        <span class="id" style="position:absolute;top:6px;left:8px">#modalOverlay</span>
+        <div class="box">
+          <b>Confirm registration</b> <span class="id">#modalBox</span>
+          <div class="muted">(summary) <span class="id">#modalSummary</span></div>
+          <div class="fld"><label>Full name <span class="id">#studentName</span></label><div class="inp"></div></div>
+          <div class="fld"><label>Roll number <span><span class="muted">0/10</span> <span class="id">#rollCount</span> <span class="id">#rollNo</span></span></label><div class="inp"></div></div>
+          <div class="fld"><label>Email <span class="id">#email</span></label><div class="inp"></div></div>
+          <div class="muted">(form messages) <span class="id">#formMsg</span></div>
+          <div class="row"><span class="btn pri">Confirm</span><span class="btn">Cancel</span><span class="id">#cancelBtn</span></div>
+          <div class="muted"><u>Read the fest rules</u> <span class="id">#rulesLink</span></div>
+          <div class="muted" style="font-size:11.5px">Each label and input is wrapped in a <span class="id">.field</span>; the form is <span class="id">#regForm</span>.</div>
+        </div>
+      </div>
+    </div>
+    <div class="shot-cap">The registration box. It is hidden until <span class="id" style="font-family:Consolas,monospace">#modalOverlay</span> gets the class <code>open</code>.</div>
+  </div>
+
+  <h2>Part A: Programming (10 &times; 4 = 40 marks)</h2>
+
+  <!-- Q1 -->
+  <div class="q">
+    <div class="q-title"><span>Q1. Register and Clear buttons</span><span class="mk">[4 marks]</span></div>
+    <p>Write two named functions, <code>openRegistration</code> and <code>clearSchedule</code>, and attach them to <code>#registerBtn</code> and <code>#clearBtn</code>.</p>
+    <ol type="a">
+      <li>If the schedule is empty, <code>openRegistration</code> shows <i>Add at least one event first.</i> in <code>#status</code> with the class <code>error</code>. <span class="mk">[1]</span></li>
+      <li>Otherwise it writes <i>&lt;n&gt; events | Total fee: Rs &lt;total&gt;</i> in <code>#modalSummary</code> and opens the registration box by adding the class <code>open</code> to <code>#modalOverlay</code>. <span class="mk">[2]</span></li>
+      <li><code>clearSchedule</code> removes every event from the schedule and resets the count, total and empty message (see Q3). <span class="mk">[1]</span></li>
+    </ol>
+    <div class="two-shots" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="shot">
+        <div class="mock"><div class="pnl">
+          <b>My schedule</b>
+          <div class="muted">No events yet. Click an event to add it.</div>
+          <div style="margin:6px 0"><b>Events: 0 | Total fee: Rs 0</b></div>
+          <div class="row"><span class="btn pri">Register</span><span class="btn">Clear schedule</span></div>
+          <div class="err hl">Add at least one event first.</div>
+        </div></div>
+        <div class="shot-cap">(a) Register pressed with an empty schedule.</div>
+      </div>
+      <div class="shot">
+        <div class="mock"><div class="shade"><div class="box">
+          <b>Confirm registration</b>
+          <div class="muted hl">2 events | Total fee: Rs 150</div>
+          <div class="fld"><label>Full name</label><div class="inp"></div></div>
+          <div class="muted">...</div>
+        </div></div></div>
+        <div class="shot-cap">(b) Register pressed with Code Sprint and Bug Hunt in the schedule.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q">
+    <div class="q-title"><span>Q2. Adding events</span><span class="mk">[4 marks]</span></div>
+    <ol type="a">
+      <li>Attach <b>one</b> click listener to <code>#events</code>, written as a named function <code>handleEventClick</code>. Do not attach listeners to the cards. <span class="mk">[1]</span></li>
+      <li>On every click, show in <code>#eventInfo</code>: <i>target: &lt;tag of event.target&gt; | currentTarget: &lt;tag and id of event.currentTarget&gt;</i>, for example <code>target: H3 | currentTarget: DIV#events</code>. <span class="mk">[1]</span></li>
+      <li>A click anywhere on a card (its tag, name, time, fee or edge) adds that event to the schedule using <code>data-name</code> and <code>data-fee</code>, and empties <code>#status</code>. A click on a gap between cards adds nothing. <span class="mk">[1]</span></li>
+      <li>If the event is already in the schedule, do not add it again; show <i>&lt;name&gt; is already in your schedule.</i> in <code>#status</code> with the class <code>error</code>. <span class="mk">[1]</span></li>
+    </ol>
+    <div class="shot">
+      <div class="mock"><div class="pnl">
+        <div class="grid">
+          <div class="card hl"><span class="tag">Coding</span><b>Code Sprint</b><i>10:00 AM, Lab 1</i><i>Rs 100</i></div>
+          <div class="card"><span class="tag">Coding</span><b>Bug Hunt</b><i>2:00 PM, Lab 2</i><i>Rs 50</i></div>
+          <div class="card"><span class="tag">Robotics</span><b>Robo Race</b><i>11:00 AM, Ground</i><i>Rs 150</i></div>
+        </div>
+        <div class="info mono hl">target: H3 | currentTarget: DIV#events</div>
+        <div class="err" style="margin-top:8px">Code Sprint is already in your schedule.</div>
+      </div></div>
+      <div class="shot-cap">The name "Code Sprint" was clicked a second time: the info line shows the target and current target, and the event is not added again.</div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q">
+    <div class="q-title"><span>Q3. The schedule list</span><span class="mk">[4 marks]</span></div>
+    <ol type="a">
+      <li>Each added event becomes a new <code>&lt;li&gt;</code> in <code>#scheduleList</code>, with the text <i>&lt;name&gt; - Rs &lt;fee&gt;</i> and a button with the text <code>x</code> and the class <code>remove</code>. <span class="mk">[1]</span></li>
+      <li>Clicking an event's <code>x</code> removes it. Use <b>one</b> listener on <code>#scheduleList</code>; it must also work for events added later. <span class="mk">[1]</span></li>
+      <li>Clicking anywhere else on an event toggles the class <code>starred</code>. <span class="mk">[1]</span></li>
+      <li>After every add, remove and clear, <code>#count</code> and <code>#totalFee</code> are correct, and <code>#emptyMsg</code> has the class <code>hidden</code> whenever the schedule is not empty. <span class="mk">[1]</span></li>
+    </ol>
+    <div class="shot">
+      <div class="mock"><div class="pnl" style="max-width:380px">
+        <b>My schedule</b>
+        <div class="hl" style="margin:8px 0">
+          <div class="li star">Code Sprint - Rs 100 <span class="x">x</span></div>
+          <div class="li">Robo Race - Rs 150 <span class="x">x</span></div>
+        </div>
+        <div class="hl" style="display:inline-block"><b>Events: 2 | Total fee: Rs 250</b></div>
+      </div></div>
+      <div class="shot-cap">Two events added; Code Sprint has been clicked once, so it is starred. The empty message is hidden.</div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q">
+    <div class="q-title"><span>Q4. Closing the registration box</span><span class="mk">[4 marks]</span></div>
+    <ol type="a">
+      <li>Write a function <code>closeModal</code> that removes the class <code>open</code> from <code>#modalOverlay</code>. <code>#cancelBtn</code> closes the box. <span class="mk">[1]</span></li>
+      <li>Clicking the dark area around the white box closes it. Use <b>one</b> listener on <code>#modalOverlay</code>. <span class="mk">[2]</span></li>
+      <li>Clicking anywhere inside the white box (its heading, text, inputs or empty space) must <b>not</b> close it. <span class="mk">[1]</span></li>
+    </ol>
+    <div class="shot">
+      <div class="mock">
+        <div class="shade">
+          <span class="note" style="position:absolute;top:6px;right:8px">click here: closes</span>
+          <div class="box hl">
+            <b>Confirm registration</b> <span class="note">click anywhere in here: stays open</span>
+            <div class="muted">2 events | Total fee: Rs 150</div>
+            <div class="fld"><label>Full name</label><div class="inp"></div></div>
+            <div class="row"><span class="btn pri">Confirm</span><span class="btn hl">Cancel</span> <span class="note">closes</span></div>
+          </div>
+          <span class="note" style="position:absolute;bottom:6px;left:8px">click here: closes</span>
+        </div>
+      </div>
+      <div class="shot-cap">Where a click should and should not close the box.</div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q">
+    <div class="q-title"><span>Q5. Registration form and rules link</span><span class="mk">[4 marks]</span></div>
+    <ol type="a">
+      <li>Handle the <code>submit</code> event of <code>#regForm</code>. The page must never reload or leave when the form is sent. <span class="mk">[1]</span></li>
+      <li>Check the fields (ignore spaces at the ends): the name is not empty, the roll number is exactly 10 characters, and the email contains <code>@</code>. Give every wrong field the class <code>error</code> and show <i>Please correct the highlighted fields.</i> in <code>#formMsg</code> with the class <code>error</code>. <span class="mk">[1]</span></li>
+      <li>Typing in a field removes its <code>error</code> class. Typing in the roll number box also updates <code>#rollCount</code>, for example <i>8/10</i>. <span class="mk">[1]</span></li>
+      <li>If all fields are correct: show <i>Registered: &lt;name&gt; (&lt;roll&gt;) for &lt;n&gt; events</i> in <code>#status</code> with the class <code>success</code>, clear the schedule, empty the form, set <code>#rollCount</code> back to <i>0/10</i>, empty <code>#formMsg</code>, and close the box. Also: clicking <code>#rulesLink</code> asks <code>confirm("Open the fest rules? Your form will be lost.")</code>; if the user clicks Cancel, the page stays. <span class="mk">[1]</span></li>
+    </ol>
+    <div class="two-shots" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="shot">
+        <div class="mock"><div class="shade" style="padding:12px"><div class="box">
+          <b>Confirm registration</b>
+          <div class="fld"><label>Full name</label><div class="inp bad hl"></div></div>
+          <div class="fld"><label>Roll number <span class="muted hl">8/10</span></label><div class="inp bad hl">23BD1A05</div></div>
+          <div class="fld"><label>Email</label><div class="inp">asha@kmit.in</div></div>
+          <div class="err hl">Please correct the highlighted fields.</div>
+          <div class="row"><span class="btn pri">Confirm</span><span class="btn">Cancel</span></div>
+        </div></div></div>
+        <div class="shot-cap">Confirm pressed with an empty name and a roll number of only 8 characters.</div>
+      </div>
+      <div class="shot">
+        <div class="mock"><div class="pnl">
+          <b>My schedule</b>
+          <div class="muted">No events yet. Click an event to add it.</div>
+          <div style="margin:6px 0"><b>Events: 0 | Total fee: Rs 0</b></div>
+          <div class="row"><span class="btn pri">Register</span><span class="btn">Clear schedule</span></div>
+          <div class="ok hl">Registered: Asha (23BD1A0501) for 2 events</div>
+        </div></div>
+        <div class="shot-cap">After a correct form is confirmed: the box closes and the schedule is cleared.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q">
+    <div class="q-title"><span>Q6. The Help button</span><span class="mk">[4 marks]</span></div>
+    <p><code>#helpBtn</code> already runs the given function <code>showHelp()</code> through its <code>onclick</code> attribute in <code>index.html</code>. Without editing <code>index.html</code> or <code>showHelp</code>:</p>
+    <ol type="a">
+      <li>Count the clicks on <code>#helpBtn</code> and show <i>Help opened &lt;n&gt; times</i> in <code>#helpCount</code> after every click. <span class="mk">[2]</span></li>
+      <li><code>showHelp</code> must still run on every click. <span class="mk">[2]</span></li>
+    </ol>
+    <div class="shot">
+      <div class="mock">
+        <div class="bar"><b>KMIT Tech Fest 2026</b> <span class="btn hl">Help</span> &#9744; Registrations closed</div>
+        <div class="help">Click an event to add it to your schedule, then press Register. <span class="muted hl">Help opened 3 times</span></div>
+      </div>
+      <div class="shot-cap">After three clicks on Help: the help text (from <code>showHelp</code>) and the counter (your code) are both shown.</div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q">
+    <div class="q-title"><span>Q7. Category tabs</span><span class="mk">[4 marks]</span></div>
+    <ol type="a">
+      <li>Attach a click listener to each <code>.tab</code>, written with the <code>function</code> keyword. Inside it, use <code>this</code> to give the clicked tab the class <code>selected</code>, and remove <code>selected</code> from the other tabs. <span class="mk">[2]</span></li>
+      <li>Show only the cards whose <code>data-cat</code> matches the clicked tab's <code>data-cat</code>; hide the rest with the class <code>hidden</code>. The <i>All</i> tab shows every card. <span class="mk">[2]</span></li>
+    </ol>
+    <div class="shot">
+      <div class="mock"><div class="pnl">
+        <div class="row"><span class="btn">All</span><span class="btn">Coding</span><span class="btn sel hl">Robotics</span><span class="btn">Design</span></div>
+        <div class="grid hl" style="margin-top:6px">
+          <div class="card"><span class="tag">Robotics</span><b>Robo Race</b><i>11:00 AM, Ground</i><i>Rs 150</i></div>
+          <div class="card"><span class="tag">Robotics</span><b>Line Follower</b><i>3:00 PM, Hall B</i><i>Rs 120</i></div>
+        </div>
+      </div></div>
+      <div class="shot-cap">Robotics tab clicked: only the two Robotics events are shown.</div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q">
+    <div class="q-title"><span>Q8. Hover and focus</span><span class="mk">[4 marks]</span></div>
+    <ol type="a">
+      <li>When the mouse enters an event card, show its <code>data-info</code> in <code>#hoverInfo</code>. When it leaves, show <i>Point at an event to see what it is about.</i> again. The text must not flicker or change while the mouse moves between the parts inside one card. <span class="mk">[2]</span></li>
+      <li>When an input inside <code>#regForm</code> gets the cursor, give its <code>.field</code> the class <code>active-field</code>; remove the class when the cursor leaves. Use exactly <b>one</b> listener on <code>#regForm</code> for gaining focus and <b>one</b> for losing it. <span class="mk">[2]</span></li>
+    </ol>
+    <div class="two-shots" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="shot">
+        <div class="mock"><div class="pnl">
+          <div class="grid" style="grid-template-columns:1fr 1fr">
+            <div class="card"><span class="tag">Robotics</span><b>Robo Race</b><i>11:00 AM, Ground</i></div>
+            <div class="card"><span class="tag">Robotics</span><b>Line Follower</b><i>3:00 PM, Hall B</i></div>
+          </div>
+          <div class="info hl">Race your robot through an obstacle track.</div>
+        </div></div>
+        <div class="shot-cap">(a) The mouse is over Robo Race.</div>
+      </div>
+      <div class="shot">
+        <div class="mock"><div class="box" style="max-width:none">
+          <div class="fld"><label>Full name</label><div class="inp">Asha</div></div>
+          <div class="fld act hl"><label>Roll number <span class="muted">3/10</span></label><div class="inp">23B|</div></div>
+          <div class="fld"><label>Email</label><div class="inp"></div></div>
+        </div></div>
+        <div class="shot-cap">(b) The cursor is in the roll number box.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q">
+    <div class="q-title"><span>Q9. Keyboard shortcuts</span><span class="mk">[4 marks]</span></div>
+    <p>Use <b>one</b> <code>keydown</code> listener on <code>document</code>.</p>
+    <table>
+      <tr><th>Key</th><th>Action</th><th>Marks</th></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Closes the registration box. Works everywhere, even while typing in the form.</td><td>1</td></tr>
+      <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Selects the All, Coding, Robotics or Design tab, with the same result as clicking it (highlight and filter).</td><td>1</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td>Runs <code>openRegistration</code>. Holding the keys down must run it only once.</td><td>1</td></tr>
+      <tr><td></td><td>The number keys and <kbd>Ctrl</kbd> + <kbd>Enter</kbd> do nothing while the user is typing in an input.</td><td>1</td></tr>
+    </table>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q">
+    <div class="q-title"><span>Q10. Free T-shirt and closing registrations</span><span class="mk">[4 marks]</span></div>
+    <ol type="a">
+      <li>The first click on <code>#tshirtBtn</code> adds <i>Free fest T-shirt</i> at Rs 0 to the schedule. Later clicks do nothing. Use the <code>{ once: true }</code> option, not a variable. <span class="mk">[1]</span></li>
+      <li>When <code>#closedToggle</code> is ticked (use the <code>change</code> event): remove the Q2 listener with <code>removeEventListener</code>, add the class <code>disabled</code> to <code>#events</code>, disable <code>#registerBtn</code>, and show <i>Registrations are closed.</i> in <code>#status</code> with the class <code>error</code>. <span class="mk">[2]</span></li>
+      <li>When it is unticked: attach the same listener again, remove <code>disabled</code>, enable <code>#registerBtn</code> and empty <code>#status</code>. One click on a card must then add exactly <b>one</b> event. <span class="mk">[1]</span></li>
+    </ol>
+    <div class="shot">
+      <div class="mock">
+        <div class="bar"><b>KMIT Tech Fest 2026</b> <span class="btn">Help</span> <span class="hl">&#9745; Registrations closed</span></div>
+        <div class="two">
+          <div class="pnl">
+            <b>Events</b>
+            <div class="grid dim hl" style="margin-top:6px">
+              <div class="card"><span class="tag">Coding</span><b>Code Sprint</b><i>Rs 100</i></div>
+              <div class="card"><span class="tag">Coding</span><b>Bug Hunt</b><i>Rs 50</i></div>
+              <div class="card"><span class="tag">Robotics</span><b>Robo Race</b><i>Rs 150</i></div>
+            </div>
+          </div>
+          <div class="pnl">
+            <b>My schedule</b>
+            <div class="li">Free fest T-shirt - Rs 0 <span class="x">x</span></div>
+            <div style="margin:6px 0"><b>Events: 1 | Total fee: Rs 0</b></div>
+            <div class="row"><span class="btn pri dis hl">Register</span><span class="btn">Clear schedule</span></div>
+            <div class="err hl">Registrations are closed.</div>
+          </div>
+        </div>
+      </div>
+      <div class="shot-cap">The T-shirt was claimed (only once, after three clicks), then registrations were closed: the cards are greyed out and clicking them adds nothing.</div>
+    </div>
+  </div>
+
+  <h2>Part B: Written answers (5 &times; 2 = 10 marks)</h2>
+  <p>Answer as comments at the end of <code>script.js</code>, in two to four lines each.</p>
+
+  <div class="q">
+    <div class="q-title"><span>B1.</span><span class="mk">[2 marks]</span></div>
+    <p>Given this HTML and JavaScript, the button is clicked once. Write the four lines that are logged, in order, and explain the order.</p>
+<pre><code>&lt;div id="outer"&gt;&lt;div id="middle"&gt;&lt;button id="btn"&gt;Go&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+
+outer.addEventListener("click", function () { console.log("outer"); });
+middle.addEventListener("click", function () { console.log("middle"); });
+btn.addEventListener("click", function () { console.log("button"); });
+outer.addEventListener("click", function () { console.log("outer (capture)"); }, true);</code></pre>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span>B2.</span><span class="mk">[2 marks]</span></div>
+    <p>In Q4, a click inside the white box also runs the listener on <code>#modalOverlay</code>. Why does that happen, and how does your code tell a click on the dark area from a click inside the box? Name one other way to solve the same problem.</p>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span>B3.</span><span class="mk">[2 marks]</span></div>
+    <p>In Q6, a student writes <code>helpBtn.onclick = function () { ... count the clicks ... };</code> instead of using <code>addEventListener</code>. What changes on the page, and why?</p>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span>B4.</span><span class="mk">[2 marks]</span></div>
+    <p>In Q7, the tab handler is changed to an arrow function: <code>tab.addEventListener("click", () =&gt; { this.classList.add("selected"); ... });</code>. What is <code>this</code> now, what happens when a tab is clicked, and does the Console show an error?</p>
+  </div>
+
+  <div class="q">
+    <div class="q-title"><span>B5.</span><span class="mk">[2 marks]</span></div>
+    <p>In Q10, a student writes <code>events.removeEventListener("click", function (event) { ... });</code>, copying the exact code of <code>handleEventClick</code> into the anonymous function. Is the listener removed? Explain, and say whether the Console shows an error.</p>
+  </div>
+
+  <p style="text-align:center;margin-top:30px;font-weight:600">*** End of question paper ***</p>
+</div>
+</body>
+</html>

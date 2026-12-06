@@ -1,0 +1,220 @@
+"""Location-based dashboard: real saved XGBoost historical forecasts + monitoring.
+
+Launch: python -m streamlit run simple_location_dashboard.py
+This explicitly separates *our* historical XGBoost from modelled current Open-Meteo data.
+"""
+from __future__ import annotations
+from pathlib import Path
+import altair as alt
+import pandas as pd
+import streamlit as st
+from historical_xgboost_service import (
+    find_prediction_files, load_saved_xgboost, closest_historical_site,
+    historical_window,
+)
+from live_xgboost_service import (
+    fetch_modelled_inputs, prepare_experimental_features, predict_xgboost,
+    InputUnavailable,
+)
+from simple_location_service import (
+    geocode_india, get_air_quality, unusual_hourly_changes,
+    nearest_archived_station,
+)
+
+ROOT = Path(__file__).resolve().parent
+st.set_page_config(page_title='Air Pollution — Experimental XGBoost & Monitoring',page_icon='🌍',layout='wide')
+st.title('🌍 Air Pollution — Our XGBoost & Pollution Monitoring')
+st.caption('Experimental XGBoost inference from modelled inputs • Historical saved XGBoost evaluation • Location pollution trends')
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def locate_city(name):
+    return geocode_india(name)
+
+@st.cache_data(ttl=900, show_spinner=False)
+def load_air(lat, lon):
+    return get_air_quality(lat, lon)
+
+@st.cache_data(show_spinner=False)
+def load_predictions(filename, companion, modified_at):
+    return load_saved_xgboost(filename, companion)
+
+with st.form('location_search'):
+    kind=st.radio('Search by', ['City or area','Latitude and longitude'],horizontal=True)
+    if kind=='City or area':
+        city=st.text_input('Enter location',value='Delhi',placeholder='Delhi, Hyderabad, Mumbai...')
+    else:
+        aa,bb=st.columns(2)
+        latitude=aa.number_input('Latitude',min_value=-90.0,max_value=90.0,value=28.6139,format='%.5f')
+        longitude=bb.number_input('Longitude',min_value=-180.0,max_value=180.0,value=77.2090,format='%.5f')
+    search=st.form_submit_button('Show pollution results',type='primary')
+
+if search:
+    st.session_state.pop('selected_location',None)
+    st.session_state.pop('places',None)
+    try:
+        if kind=='City or area':
+            matches=locate_city(city)
+            if matches: st.session_state['places']=matches
+            else: st.error('Location not found. Try another city or enter coordinates.')
+        else:
+            st.session_state['selected_location']={'label':f'{latitude:.5f}, {longitude:.5f}', 'latitude':latitude,'longitude':longitude}
+    except (ValueError,RuntimeError) as e:
+        st.error(str(e))
+
+places=st.session_state.get('places')
+if places:
+    if len(places)>1:
+        index=st.selectbox('Choose the matching place',list(range(len(places))),format_func=lambda i:places[i]['label'])
+        if st.button('Use this location'):
+            st.session_state['selected_location']=places[index]
+    else:
+        st.session_state['selected_location']=places[0]
+
+place=st.session_state.get('selected_location')
+if place is None:
+    st.info('Enter a location above to view XGBoost historical predictions and pollution data.')
+    st.stop()
+
+la,lo=float(place['latitude']),float(place['longitude'])
+st.subheader('📍 '+place['label'])
+st.caption(f'Coordinates: {la:.5f}, {lo:.5f}')
+
+
+# --- SECTION 1: Fresh inference by OUR trained XGBoost, with clearly labelled modelled inputs ---
+@st.cache_data(ttl=900, show_spinner=False)
+def build_current_xgb_inputs(lat, lon):
+    air, weather = fetch_modelled_inputs(lat, lon)
+    return prepare_experimental_features(lat, lon, air, weather)
+
+@st.cache_data(ttl=900, show_spinner=False)
+def infer_current_xgb(prepared):
+    return predict_xgboost(prepared)
+
+st.header('1. Our XGBoost — experimental next-hour PM2.5 forecast')
+st.warning(
+    '**Experimental, not verified live-station forecasting.** This uses our trained '
+    'XGBoost model with Open-Meteo/CAMS modelled environmental inputs and estimates '
+    'from the original historical dataset where necessary. Its 2025 test accuracy '
+    'does NOT apply automatically to this new type of input.'
+)
+try:
+    with st.spinner('Fetching modelled hourly history and building our XGBoost features...'):
+        fresh = build_current_xgb_inputs(round(la, 5), round(lo, 5))
+    coverage = fresh['site_coverage']
+    if coverage['outside_evaluated_coverage']:
+        st.error(f"Location is {coverage['distance_km']:.0f} km from the nearest training site (over the 50 km evaluated-coverage threshold). This result would be out-of-coverage extrapolation.")
+    else:
+        st.caption(f"Nearest original training coordinate: {coverage['distance_km']:.1f} km away. This is NOT proof of live accuracy.")
+    with st.spinner('Running our saved XGBoost model (local Joblib or deployed FastAPI)...'):
+        inference = infer_current_xgb(fresh['features'])
+    cols = st.columns(3)
+    cols[0].metric('OUR XGBoost next-hour PM2.5', f"{inference['predicted_pm25_ugm3']:.1f} µg/m³")
+    cols[1].metric('Input PM2.5 (modelled)', f"{fresh['observation']['PM2_5_ugm3']:.1f} µg/m³")
+    delta = inference['predicted_pm25_ugm3']-fresh['observation']['PM2_5_ugm3']
+    cols[2].metric('Predicted change', f"{delta:+.1f} µg/m³")
+    st.caption(f"Input hour: {fresh['anchor_time_ist']} IST → forecast hour: {fresh['target_time_ist']} IST · {inference['execution']}")
+    st.caption(f"PM2.5 history: {fresh['modelled_pm25_history_hours']} modelled hourly points + {fresh['interpolated_pm25_history_hours']} interpolated gaps. These are NOT verified station readings.")
+    st.info('Uncertainty: the forecast is from our real trained XGBoost, but its input distribution differs from the evaluated historical sensor/dataset features. Do not use it for official decisions without separate field validation.')
+    with st.expander('Inspect the 32 inputs and their origins'):
+        origins = fresh['provenance']
+        rows = [{'Feature':k, 'Value':round(float(v),5), 'Origin': origins.get(k,'Computed from timestamp or modelled PM2.5 history')} for k,v in fresh['features'].items()]
+        st.dataframe(pd.DataFrame(rows), width='stretch',hide_index=True)
+        st.caption('Historical estimated fields: ' + (', '.join(fresh['estimated_fields']) if fresh['estimated_fields'] else 'none'))
+except (InputUnavailable, ValueError, RuntimeError) as exc:
+    st.error('Could not produce a new XGBoost prediction: ' + str(exc))
+    st.caption('Historical XGBoost predictions and current modelled pollution visualizations remain available below.')
+
+
+# --- SECTION 2: Genuine trained-project XGBoost historical results ---
+st.header('2. Our XGBoost — verified saved historical test predictions')
+st.info('**Historical test demonstration.** This section reads predictions saved from our trained XGBoost model, not Open-Meteo. It does NOT predict today\'s PM2.5 or extrapolate to an arbitrary new station.')
+filename,companion=find_prediction_files(ROOT)
+if filename is None:
+    st.error('XGBoost historical prediction file is missing from this folder.')
+    st.code('Expected: final_project_results\\validation_v2\\test_predictions_with_baselines.csv')
+    st.caption('Copy the evaluated predictions file from your existing results folder into a new project subfolder named historical_results, OR set the AIR_PROJECT_RESULTS environment variable to your real results folder. The saved data must contain xgb_predicted. No Random Forest value will be relabelled as XGBoost.')
+else:
+    try:
+        stamp=(filename.stat().st_mtime, companion.stat().st_mtime if companion else None)
+        predictions=load_predictions(str(filename),str(companion) if companion else None,stamp)
+        site=closest_historical_site(predictions,la,lo)
+        if site is None:
+            st.warning('No historical XGBoost test site within 50 km of this location. We will not invent an XGBoost prediction for it. Current pollutant estimates are still shown below.')
+        else:
+            st.write(f"**Historical test location:** {site['latitude']:.4f}, {site['longitude']:.4f} — {site['distance_km']:.1f} km from your selected location")
+            st.caption('The prediction belongs to the HISTORICAL site above, not necessarily to your entered address.')
+            last=historical_window(predictions,site['site'],limit=96)
+            idx=st.slider('Historical forecast to inspect',1,len(last),len(last)) if len(last)>1 else 1
+            chosen=last.iloc[idx-1]
+            predicted=float(chosen['xgb_predicted'])
+            actual=float(chosen['actual']) if 'actual' in last and pd.notna(chosen.get('actual')) else None
+            a,b=st.columns(2)
+            a.metric('OUR XGBOOST predicted PM2.5',f'{predicted:.2f} µg/m³')
+            b.metric('Actual measured PM2.5',f'{actual:.2f} µg/m³' if actual is not None else 'Unavailable')
+            st.caption(f"One-hour forecast TARGET time: **{pd.Timestamp(chosen['target_time']):%d %b %Y, %I:%M %p}** (historical dataset time; timezone not independently verified)")
+            if actual is not None:
+                st.caption(f'Absolute prediction error: {abs(actual-predicted):.2f} µg/m³')
+            plot=last[['target_time','xgb_predicted']+(['actual'] if 'actual' in last else [])].rename(columns={'target_time':'Time','xgb_predicted':'Our XGBoost prediction','actual':'Actual PM2.5'}).set_index('Time')
+            st.line_chart(plot)
+            st.caption('Our trained XGBoost historical test predictions compared with observed values. These are NOT live readings.')
+            st.caption(f'Saved XGBoost results source: {filename.name}. Models are not retrained.')
+    except (ValueError,OSError,KeyError,pd.errors.ParserError) as e:
+        st.error('Unable to load the genuine XGBoost results: '+str(e))
+
+# --- SECTION 2: Modelled live/current pollution values ---
+st.header('3. Current pollutant estimates')
+st.caption('Open-Meteo/CAMS modelled concentrations; NOT CPCB station measurements. The compatible current values also feed the EXPERIMENTAL XGBoost prediction above; they do not alter the archived historical test.')
+try:
+    with st.spinner('Fetching modelled hourly pollution data...'):
+        result=load_air(round(la,5),round(lo,5))
+except (ValueError,RuntimeError) as e:
+    st.warning(f'Environmental provider unavailable: {e}')
+    result=None
+
+if result:
+    st.caption(f"Provider time: {result['current_time']} IST")
+    values=result['values']
+    order=['PM2.5','PM10','CO','NO₂','SO₂','O₃','Dust']
+    for start in (0,4):
+        fields=order[start:start+4]
+        cols=st.columns(len(fields))
+        for col,name in zip(cols,fields):
+            val=values.get(name)
+            col.metric(name,'Unavailable' if val is None else f'{val:.1f} µg/m³')
+
+    st.header('4. Pollution increase/decrease graph')
+    changes, threshold=unusual_hourly_changes(result['past'])
+    if changes.empty:
+        st.warning('No consecutive past hourly PM2.5 changes to plot.')
+    else:
+        window=changes.tail(48)
+        chart=alt.Chart(window).mark_bar().encode(
+            x=alt.X('time:T',title='Time (IST)'),
+            y=alt.Y('change:Q',title='Hourly PM2.5 increase/decrease (µg/m³)'),
+            color=alt.Color('direction:N',scale=alt.Scale(domain=['Increase','Decrease','No change'],range=['#D94841','#1D9E75','#89919A'])),
+            tooltip=[alt.Tooltip('time:T',title='Time'),alt.Tooltip('change:Q',format='+.1f'),'direction:N','unusual:N'])
+        st.altair_chart(chart.properties(height=320),width='stretch')
+        st.caption('Red = increase; green = decrease. Changes are based on Open-Meteo modelled hourly concentrations. Not verified environmental incidents.')
+        if threshold is not None:
+            st.caption(f"{int(window['unusual'].sum())} larger changes exceeded an exploratory threshold of {threshold:.1f} µg/m³; this is not our historical anomaly classifier.")
+    with st.expander('Optional: Open-Meteo next-hour forecast for comparison (NOT our model)'):
+        if result['next_pm25'] is None:
+            st.write('No external next-hour forecast available.')
+        else:
+            st.metric('Open-Meteo next-hour PM2.5',f"{result['next_pm25']:.1f} µg/m³")
+            st.caption('This external forecast is separate from our saved XGBoost historical prediction.')
+
+with st.expander('Optional: archived government station readings'):
+    db=ROOT/'data'/'air_pollution_monitoring.db'
+    try:
+        station=nearest_archived_station(la,lo,db)
+        if station is None:
+            st.write('No archived station within 30 km.')
+        else:
+            st.write(f"{station['station']} — {station['distance_km']:.1f} km away")
+            st.dataframe(station['readings'],hide_index=True,width='stretch')
+            st.warning('These are raw government CSV snapshots with unverified units and averaging periods, not live sensor readings.')
+    except ValueError as e:
+        st.warning(str(e))
+st.divider()
+st.caption('Experimental new XGBoost forecasts use modelled/estimated inputs; historically evaluated XGBoost results use saved test predictions. Neither should be called validated live station forecasting.')

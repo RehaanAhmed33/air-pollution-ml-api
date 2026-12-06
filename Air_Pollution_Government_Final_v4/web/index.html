@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Government Air Pollution Intelligence — India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="/web/styles.css?v=20261206-stations4">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><i data-lucide="wind"></i></div>
+      <div>
+        <div class="brand-name">Air Pollution Intelligence</div>
+        <div class="brand-sub">Government monitoring & decision support · Final v4</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main navigation"></nav>
+    <div class="sidebar-foot">
+      <div class="foot-title">Data integrity</div>
+      <p>Government CSV archives, modelled CAMS data and experimental ML predictions are labelled separately. Possible-source hints are not confirmed causes.</p>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation"><i data-lucide="menu"></i></button>
+      <div class="page-head">
+        <h1 id="page-title">Overview</h1>
+        <p id="page-sub"></p>
+      </div>
+      <form class="loc-search" id="loc-form" autocomplete="off">
+        <i data-lucide="search"></i>
+        <input id="loc-input" type="search" placeholder="Type city, area or station (e.g. hyd)" aria-label="Search location" aria-autocomplete="list" aria-controls="loc-results">
+        <div class="loc-results hidden" id="loc-results"></div>
+      </form>
+      <div class="status-pill" id="status-pill"><span class="dot"></span><span>Checking government dashboard</span></div>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <button class="icon-btn" id="modal-close" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="/web/station_directory.js?v=20261206-stations4"></script>
+<script src="/web/app.js?v=20261206-stations4"></script>
+</body>
+</html>

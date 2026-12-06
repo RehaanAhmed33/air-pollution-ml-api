@@ -16,6 +16,7 @@ function restoreIndiaLocation() {
   return insideIndiaBounds(saved.latitude, saved.longitude) ? saved : DEFAULT_LOCATION;
 }
 const UNIT = 'µg/m³';
+const PUBLIC_DEMO = true; // Public, read-only Render edition. Local V5.3 is unchanged.
 const OVERVIEW_POLLUTANTS = ['PM2.5', 'PM10', 'NO₂', 'SO₂', 'O₃', 'CO', 'Dust'];
 const ALL_POLLUTANTS = ['PM2.5', 'PM10', 'NO₂', 'SO₂', 'O₃', 'CO', 'Dust'];
 const POLLUTANT_COLORS = { 'PM2.5': '#0D9488', 'PM10': '#2563EB', 'NO₂': '#F59E0B', 'SO₂': '#7C3AED',
@@ -435,7 +436,7 @@ async function renderOverview(ctx) {
     </div>
     <div class="grid g-2 gap-top">
       <div class="card"><div class="card-head"><div><h2>Archived records by pollutant</h2><p>Imported government snapshot rows. Units not recorded.</p></div></div><div id="ov-dist" class="chart-box short">${busy()}</div></div>
-      <div class="card"><div class="card-head"><div><h2>Station coverage</h2><p>Archived monitoring stations in MySQL</p></div></div><div id="ov-cover">${busy()}</div></div>
+      <div class="card"><div class="card-head"><div><h2>Station coverage</h2><p>Archived monitoring stations in the bundled public archive</p></div></div><div id="ov-cover">${busy()}</div></div>
     </div>
     <div class="card gap-top">
       <div class="card-head"><div><h2>Historical anomaly candidates</h2><p>Flags for human review, not confirmed events</p></div><a class="btn sm" href="#/anomalies">View all</a></div>
@@ -1590,6 +1591,7 @@ async function renderExplain(ctx) {
 
 /* ================= 9. RESEARCH & REPORTS ================= */
 async function renderResearch(ctx) {
+  if (PUBLIC_DEMO) return renderResearchPublic(ctx);
   const [notes, stations, summary] = await Promise.all([api('/api/notes'), api('/api/stations/options'), api('/api/summary')]);
   if (!ctx.alive()) return;
   const categories = notes.categories;
@@ -1676,6 +1678,37 @@ async function renderResearch(ctx) {
   });
 }
 
+async function renderResearchPublic(ctx) {
+  const [stations, summary] = await Promise.all([
+    api('/api/stations/options'), api('/api/summary')
+  ]);
+  if (!ctx.alive()) return;
+  const stationOptions = stations.stations.map(s =>
+    `<option value="${s.id}">${esc(s.name)} — ${esc(s.city)}</option>`).join('');
+  ctx.el.innerHTML = `
+    ${notice('info', '<strong>Public read-only demonstration.</strong> You can explore the 570 archived stations and download snapshot records. Investigation notes are available only in the private MySQL edition; public visitors cannot create, edit or delete records.')}
+    <div class="grid g-3 gap-top">
+      <div class="card kpi"><div class="label">Archived stations</div><div class="value">${num(summary.stations.total,0)}</div></div>
+      <div class="card kpi"><div class="label">Archived pollutant records</div><div class="value">${num(summary.totals.readings,0)}</div></div>
+      <div class="card kpi"><div class="label">Snapshot imports</div><div class="value">${num(summary.snapshots.length,0)}</div></div>
+    </div>
+    <div class="card gap-top">
+      <div class="card-head"><div><h2>Government archive exports</h2><p>Bundled archived snapshot; original units and averaging periods were not verified.</p></div></div>
+      <div class="toolbar">
+        <div class="field grow"><label for="rs-public-station">Station</label><select id="rs-public-station" class="select">${stationOptions}</select></div>
+        <button class="btn" id="rs-public-download">${icon('download')}Download station snapshot CSV</button>
+        <button class="btn" id="rs-public-summary">${icon('download')}Download archive summary CSV</button>
+      </div>
+    </div>`;
+  $('#rs-public-download').addEventListener('click', () => {
+    const id = $('#rs-public-station').value;
+    downloadFromUrl(`/api/export/readings.csv?station_id=${encodeURIComponent(id)}`,
+      `station_${id}_readings.csv`);
+  });
+  $('#rs-public-summary').addEventListener('click', () =>
+    downloadFromUrl('/api/export/summary.csv', 'station_pollutant_summary.csv'));
+}
+
 function openNoteForm(note, stations, categories) {
   const editing = Boolean(note);
   const body = openModal(editing ? 'Edit research note' : 'New research note', `
@@ -1749,7 +1782,7 @@ async function renderSettings(ctx) {
         { label: 'Type', render: (r) => badge(r[1], r[2]) },
         { label: 'Description', render: (r) => esc(r[3]) },
       ], [
-        ['Government archive (CSV)', 'Government snapshot', 'warn', 'Imported into MySQL. Units and averaging periods not recorded. Not verified sensor data.'],
+        ['Government archive (CSV)', 'Government snapshot', 'warn', PUBLIC_DEMO ? 'Read-only bundled archived station data. Units and averaging periods not recorded.' : 'Imported into MySQL. Units and averaging periods not recorded. Not verified sensor data.'],
         ['Open-Meteo / CAMS', 'Modelled', 'blue', 'Modelled hourly air quality. Not a station measurement.'],
         ['Open-Meteo weather', 'Model analysis', 'blue', 'Modelled weather. Not an on-site sensor.'],
         ['Our XGBoost model', 'ML prediction', 'teal', 'One-hour-ahead PM2.5 from the saved model, with its 32-feature contract.'],
@@ -1759,7 +1792,7 @@ async function renderSettings(ctx) {
     <div class="grid g-2 gap-top">
       <div class="card">
         <div class="card-head"><div><h2>Application</h2><p>About this build</p></div></div>
-        <p class="small" style="line-height:1.9">Government Air Pollution Intelligence · version 3.0.0<br>Front end: HTML, CSS, vanilla JavaScript, Chart.js, Leaflet, Lucide<br>Back end: Python, FastAPI, MySQL</p>
+        <p class="small" style="line-height:1.9">Government Air Pollution Intelligence · Final V5.3 public demo<br>Front end: HTML, CSS, vanilla JavaScript, Chart.js, Leaflet, Lucide<br>Back end: Python, FastAPI, bundled read-only station archive</p>
         <p class="small" style="margin-top:12px"><a href="/docs" target="_blank" rel="noopener">Open the API documentation</a></p>
       </div>
       <div class="card">
@@ -1790,11 +1823,11 @@ async function renderSettings(ctx) {
     try {
       const h = await api('/api/health');
       if (!ctx.alive()) return;
-      const my = h.mysql;
+      const my = h.archive || h.mysql;
       $('#st-backend').innerHTML = `
         <div class="stat-row">
           <div><div class="label">API</div><div style="margin-top:6px">${badge('Online', 'ok')}</div></div>
-          <div><div class="label">MySQL</div><div style="margin-top:6px">${my.connected ? badge('Connected', 'ok') : badge('Unavailable', 'bad')}</div></div>
+          <div><div class="label">${PUBLIC_DEMO ? 'Bundled archive' : 'MySQL'}</div><div style="margin-top:6px">${my.connected ? badge('Connected', 'ok') : badge('Unavailable', 'bad')}</div></div>
         </div>
         ${my.connected ? `<p class="small muted" style="margin-top:12px">Database <span class="mono">${esc(my.database)}</span> · stations ${num(my.counts.stations, 0)} · readings ${num(my.counts.readings, 0)} · snapshots ${num(my.counts.snapshots, 0)} · notes ${num(my.counts.research_notes, 0)}</p>`
           : notice('bad', esc(my.error))}
@@ -1815,9 +1848,10 @@ async function refreshStatus() {
   const pill = $('#status-pill');
   try {
     const h = await api('/api/health');
-    const connected = h.mysql && h.mysql.connected;
+    const archiveStatus = h.archive || h.mysql;
+    const connected = Boolean(archiveStatus && archiveStatus.connected);
     pill.className = `status-pill ${connected ? 'ok' : 'bad'}`;
-    pill.innerHTML = `<span class="dot"></span><span>${connected ? 'Backend online · MySQL connected' : 'Backend online · MySQL unavailable'}</span>`;
+    pill.innerHTML = `<span class="dot"></span><span>${connected ? (PUBLIC_DEMO ? 'Backend online · Archive ready' : 'Backend online · MySQL connected') : 'Backend online · Archive unavailable'}</span>`;
   } catch {
     pill.className = 'status-pill bad';
     pill.innerHTML = '<span class="dot"></span><span>Backend offline</span>';

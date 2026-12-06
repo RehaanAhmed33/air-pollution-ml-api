@@ -1,0 +1,19 @@
+{
+  "prediction_file": "test_predictions.csv",
+  "saved_model_label": "Legacy saved model \u2014 not verified as final Random Forest",
+  "source_file": "AIR.csv",
+  "total_test_rows": 118311,
+  "common_rows_all_methods": 118311,
+  "common_fraction": 1.0,
+  "source_ambiguous_duplicate_station_hours_excluded": 0,
+  "unique_training_coordinate_sites": 28,
+  "seasonal_definition": "PM2.5 at target_time - 24h, same exact location",
+  "leakage_check": "target_time is exactly one hour after Datetime when supplied",
+  "warnings": [
+    "Fallback legacy file cannot be represented as verified final Random Forest results",
+    "Anomaly episodes come from non-final file: anomaly_episodes.csv"
+  ],
+  "episode_source": "anomaly_episodes.csv",
+  "episode_count_in_file": 141,
+  "episode_classification": "Algorithmic assessments, NOT confirmed events"
+}

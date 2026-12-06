@@ -1,0 +1,10 @@
+# New HTML/CSS/JS front end (no Streamlit needed)
+starlette>=0.40,<2
+uvicorn>=0.30,<1
+aiofiles>=23
+pandas>=2,<3
+numpy>=1.26,<3
+requests>=2.31,<3
+joblib>=1.3,<2
+# Optional: only for the "Archived stations" list in the government view
+mysql-connector-python>=9.0,<11

@@ -31,7 +31,9 @@ def test_frontend_station_logic_in_node():
 def test_location_map_files_linked_and_bundled():
     html = (ROOT / 'web' / 'index.html').read_text(encoding='utf-8')
     js = (ROOT / 'web' / 'app.js').read_text(encoding='utf-8')
-    assert '/web/station_directory.js?v=20261206-stations4' in html
+    # Cache token changes with releases; test the station script is still linked.
+    assert '/web/station_directory.js?v=' in html
+    assert '/web/app.js?v=' in html
     assert 'Select a monitoring station' in js or 'Selected monitoring station' in js
     assert 'Forecast PM2.5 here' in js
     assert 'Archived records' in js

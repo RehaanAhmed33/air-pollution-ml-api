@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# Archived public CSV dataset converted to a bundled, read-only snapshot.
+*.db
+!migration/legacy_sqlite_backup.db

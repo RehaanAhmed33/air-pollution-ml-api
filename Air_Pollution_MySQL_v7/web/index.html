@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hawa: air pollution forecasts for India</title>
+  <meta name="description" content="Check pollution in Indian cities, see likely sources, and forecast PM2.5 one hour ahead.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E5A66'/%3E%3Cpath d='M6 12h14a3 3 0 1 0-3-3M6 18h18a3 3 0 1 1-3 3M6 24h9' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Hawa home">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path d="M6 12h14a3 3 0 1 0-3-3M6 18h18a3 3 0 1 1-3 3M6 24h9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <span class="brand-text"><strong>Hawa</strong><small>Air pollution forecasts for India</small></span>
+    </a>
+    <nav class="roles" role="tablist" aria-label="Choose your view">
+      <button role="tab" id="tab-government" data-view="government" aria-controls="view-government">Government</button>
+      <button role="tab" id="tab-citizen" data-view="citizen" aria-controls="view-citizen">Citizen</button>
+      <button role="tab" id="tab-researcher" data-view="researcher" aria-controls="view-researcher">Researcher</button>
+    </nav>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch between light and dark colours">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    <!-- GOVERNMENT -->
+    <section id="view-government" class="view" role="tabpanel" aria-labelledby="tab-government" hidden>
+      <div class="split">
+        <aside class="rail" aria-label="Areas to review">
+          <h2>Where to look</h2>
+          <p class="hint" id="gov-note">Large metropolitan areas, ranked by PM2.5 right now.</p>
+          <div class="seg" role="tablist" aria-label="Area source">
+            <button type="button" role="tab" data-src="areas" aria-selected="true">Priority areas</button>
+            <button type="button" role="tab" data-src="stations" aria-selected="false">Archived stations</button>
+          </div>
+          <div id="gov-areas" class="rail-list"></div>
+          <div id="gov-stations" hidden>
+            <form id="station-form" class="station-form" role="search">
+              <label class="sr" for="station-q">Search stations</label>
+              <input id="station-q" type="search" placeholder="Station or city" autocomplete="off">
+              <label class="sr" for="station-state">State</label>
+              <select id="station-state"><option value="">All states</option></select>
+              <button class="btn" type="submit">Search</button>
+            </form>
+            <div id="station-list" class="rail-list"></div>
+          </div>
+        </aside>
+        <article id="gov-detail" class="detail" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- CITIZEN -->
+    <section id="view-citizen" class="view" role="tabpanel" aria-labelledby="tab-citizen" hidden>
+      <div class="citizen">
+        <div class="map-wrap">
+          <div id="map" role="application" aria-label="Map of India. Click a point to check its air."></div>
+          <div class="map-search">
+            <form id="place-form" role="search">
+              <label class="sr" for="place-q">Search a place in India</label>
+              <input id="place-q" type="search" placeholder="Search a city or area" autocomplete="off">
+              <button class="btn" type="submit">Search</button>
+            </form>
+            <ul id="place-results" class="place-results" hidden></ul>
+          </div>
+          <p id="map-fallback" class="map-fallback" hidden>The map could not load. You can still search for a place or type coordinates below.</p>
+        </div>
+        <div id="verdict" class="verdict sky-idle" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- RESEARCHER -->
+    <section id="view-researcher" class="view" role="tabpanel" aria-labelledby="tab-researcher" hidden>
+      <div id="research-gate" class="gate" hidden></div>
+      <div id="research-bench" class="bench" hidden></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Pollutant values are modelled by Open-Meteo and CAMS, not read from government sensors. This tool supports review and research. It is not an official air-quality alert.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer onerror="window.__leafletFailed=true"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

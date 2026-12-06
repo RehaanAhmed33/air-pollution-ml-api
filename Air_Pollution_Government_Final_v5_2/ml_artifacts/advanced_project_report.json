@@ -1,0 +1,41 @@
+{
+    "project_name": "Air Pollution Forecasting and Anomaly Detection",
+    "random_forest_retrained": false,
+    "random_forest_feature_compatibility": false,
+    "xgboost_trained": true,
+    "xgboost_features_match_rf": false,
+    "models": {
+        "Random Forest": {
+            "MAE": 1.7821153611606693,
+            "RMSE": 3.9200647219678655,
+            "R2": 0.9785344940092829
+        },
+        "XGBoost": {
+            "MAE": 1.887333808176061,
+            "RMSE": 3.89196142668172,
+            "R2": 0.9788411670435779
+        }
+    },
+    "shap_model": "XGBoost",
+    "shap_completed": true,
+    "shap_graph_saved": true,
+    "kmeans_completed": true,
+    "kmeans_clusters": 2,
+    "silhouette_scores": {
+        "2": 0.4568388741919538,
+        "3": 0.24786820609870774,
+        "4": 0.20915143196634767,
+        "5": 0.21215866452129833
+    },
+    "historical_anomaly_count": 407,
+    "historical_anomaly_episodes": 385,
+    "historical_anomalies_recalculated": false,
+    "backtesting_mode": "Stored historical test predictions",
+    "independent_cpcb_verification": false,
+    "graphs": {
+        "model_comparison": true,
+        "shap": true,
+        "kmeans": true,
+        "anomaly_hours": true
+    }
+}

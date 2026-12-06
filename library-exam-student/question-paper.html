@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>KMIT JavaScript Exam</title>
+    <style>body{max-width:900px;margin:36px auto;padding:24px;font:16px/1.6 system-ui;color:#193047}pre{white-space:pre-wrap;font:inherit}</style>
+</head>
+<body>
+    <pre>KESHAV MEMORIAL INSTITUTE OF TECHNOLOGY
+Laboratory Examination: JavaScript Functions and Asynchronous Programming
+Time: 2 hours | Maximum marks: 50
+Name: ____________________   Roll number: ____________________
+
+PROBLEM: CAMPUS LIBRARY BOOK RESERVATION DESK
+Build the JavaScript for the supplied library webpage. Load the local catalogue, select a book, check availability, and simulate reservations. No backend, login, payment, or database is required.
+
+INSTRUCTIONS
+You are given index.html, style.css, script.js and books.json. Write all answers in script.js; do not change the other files. Use addEventListener for button clicks and textContent for text. Fetch only ./books.json. Use setTimeout only in Q6. Use the exact names and messages below. Answer Part B in comments at the end of script.js. Handle expected failures without uncaught exceptions or unhandled Promise rejections.
+Run through an already installed VS Code Live Server. No internet is required. Right-click index.html and choose Open with Live Server; do not double-click the file. A missing-file HTTP 404 in the Network panel during deliberate error testing is expected; it is not an uncaught JavaScript exception.
+
+BEHAVIOUR RULES
+The catalogue loads only when Load Books is clicked. Disable that button during loading and after success; enable it after failure for retry. Availability values never change in this simulation. Repeated successful reservations are allowed. While checking or reserving, disable all book buttons, Check Availability and Reserve Book; enable them after completion. Helper functions are allowed. Remove old error/success classes before displaying a new message. Errors belong only to the failed operation&#x27;s message area.
+
+SUPPLIED ELEMENTS (ID -&gt; purpose / initial state)
+loadBtn -&gt; Load Books button, enabled
+loadStatus -&gt; Click Load Books to begin.
+bookList -&gt; Empty catalogue container
+selectedTitle -&gt; No book selected
+selectedCategory -&gt; -
+selectedAvailability -&gt; -
+studentName -&gt; Empty text input
+checkBtn -&gt; Check Availability, disabled
+reserveBtn -&gt; Reserve Book, disabled
+status -&gt; Empty reservation/check message
+historyList -&gt; Empty ul
+reservationCount -&gt; 0
+CSS classes: book-card styles each book button; error and success style messages.
+Starter variables: books = [], selectedBook = null, reservationCount = 0.
+The starter includes empty function structures and comments with hints. Complete the TODO sections. Event listeners must be added by you.
+
+LOCAL DATA
+books.json contains six books. Fields: id (number), title (string), category (string), available (boolean).
+1 | JavaScript Basics | Programming | true
+2 | Python Starter | Programming | false
+3 | Everyday Science | Science | true
+4 | Space Explorer | Science | false
+5 | Creative Thinking | General | true
+6 | Communication Skills | General | true
+
+PART A: PROGRAMMING (10 x 4 = 40 marks)
+
+Q1. Fetch the local catalogue using async/await [4 marks]
+Complete the try/catch structure in async function loadBooks().
+[1] Request ./books.json using await fetch. This replaces the online URL used in class.
+[1] Check response.ok. If false, throw an Error with the message &quot;Unable to load books.&quot;.
+[1] Use await to read the JSON body, then store the parsed array in books.
+[1] In catch, display &quot;Unable to load books. Please try again.&quot; in loadStatus with class error.
+The function also includes the interface work described in Q2.
+
+Q2. Connect loading to the page [4 marks]
+Continue inside loadBooks() and connect it to the Load Books button.
+[1] Attach loadBooks to the button&#x27;s click event using addEventListener.
+[1] Before try, show &quot;Loading books...&quot;, clear old message classes, and disable loadBtn.
+[1] After successful parsing in try, call renderBooks(books). Show &quot;6 books loaded.&quot; using the actual array length. Keep loadBtn disabled.
+[1] After a failure, enable loadBtn inside catch so the user can retry.
+Use the same async/await and try/catch approach taught in class. Q7 separately tests .then() and .catch().
+
+Q3. Display the books [4 marks]
+Write renderBooks(bookArray).
+[1] Clear bookList before rendering.
+[1] Create one button per book with class book-card.
+[1] Set its text to &quot;&lt;title&gt; | &lt;category&gt; | &lt;Available or Issued&gt;&quot;.
+[1] Clicking it calls selectBook(book, showBookDetails).
+Example: JavaScript Basics | Programming | Available
+Both available and issued books must be selectable.
+
+Q4. Select a book using a callback [4 marks]
+Write selectBook(book, callback).
+[1] Store book in selectedBook.
+[1] Invoke callback(book). Do not call showBookDetails directly inside this function.
+[1] Enable checkBtn and reserveBtn.
+[1] Clear status and its error/success classes.
+
+Q5. Display the callback result [4 marks]
+Write showBookDetails(book).
+[1] Display title in selectedTitle.
+[1] Display category in selectedCategory.
+[1] Display Available or Issued in selectedAvailability based on available.
+[1] Selecting another book replaces all three values correctly.
+Example: Python Starter / Programming / Issued.
+
+Q6. Create an availability Promise [4 marks]
+Write checkAvailability(book). It must not update the page.
+[1] Return a new Promise.
+[1] Inside it, use setTimeout with a 1000 ms delay.
+[1] After the delay, resolve with &quot;Book is available.&quot; when book.available is true.
+[1] Otherwise reject with new Error(&quot;Book is currently issued.&quot;).
+
+Q7. Check availability using .then() and .catch() [4 marks]
+Attach a listener to checkBtn. Use a Promise chain, not async/await here.
+[1] Display &quot;Checking availability...&quot; in status and disable the controls specified earlier.
+[1] Call checkAvailability(selectedBook); use .then() to display the resolved message with class success.
+[1] Use .catch() to display error.message with class error.
+[1] Re-enable controls after either outcome; ensure old message classes are removed.
+You may repeat the enabling code in the success and error handlers; .finally() is not required.
+
+Q8. Validate the student&#x27;s name [4 marks]
+Write getStudentName().
+[1] Read studentName&#x27;s value.
+[1] Trim spaces at both ends.
+[1] If empty, display &quot;Enter your name first.&quot; in status with class error and return an empty string.
+[1] Otherwise return the trimmed name.
+Examples: &quot;  Asha  &quot; returns &quot;Asha&quot;; &quot;   &quot; returns &quot;&quot; and displays an error.
+
+Q9. Reserve using async/await [4 marks]
+Write async function reserveBook() and attach it to reserveBtn.
+[1] Call getStudentName(); stop if it returns an empty string.
+[1] Show &quot;Reserving book...&quot; and disable the controls specified earlier.
+[1] In try, await checkAvailability(selectedBook). On success display &quot;Reserved: &lt;title&gt; for &lt;name&gt;.&quot; with class success, then call addReservation(selectedBook, name).
+[1] In catch, display error.message with class error. Re-enable controls after success or failure.
+Example success: Reserved: JavaScript Basics for Asha.
+Example failure: Book is currently issued.
+
+Q10. Maintain reservation history [4 marks]
+Write addReservation(book, name).
+[1] Create an li with text &quot;&lt;name&gt; - &lt;title&gt;&quot;.
+[1] Append it to historyList without removing earlier entries.
+[1] Increment reservationCount and update the matching page element.
+[1] Clear studentName after success. Failed reservations must not change history or count.
+Example after two successes:
+Asha - JavaScript Basics
+Ravi - Everyday Science
+Total reservations: 2
+
+PART B: WRITTEN ANSWERS (5 x 2 = 10 marks)
+Write answers as comments at the end of script.js, in two to four lines each.
+
+B1. Passing a callback [2 marks]
+function showMessage() { console.log(&quot;Book selected&quot;); }
+function runTask(callback) { callback(); }
+runTask(showMessage());
+What happens? Rewrite the final line correctly and explain the difference.
+
+B2. Synchronous code and timers [2 marks]
+console.log(&quot;Start&quot;);
+setTimeout(() =&gt; { console.log(&quot;Availability checked&quot;); }, 0);
+console.log(&quot;Continue&quot;);
+Write the output in order and explain why.
+
+B3. Promise states [2 marks]
+In Q6, name the Promise&#x27;s state before the timer callback executes. What state does it enter for an available book, and for an issued book?
+
+B4. Missing await [2 marks]
+async function loadData() {
+  const response = await fetch(&quot;./books.json&quot;);
+  const data = response.json();
+  console.log(data);
+}
+What does data contain? Change its assignment to obtain the parsed book array.
+
+B5. Fetch errors [2 marks]
+If books.json is missing and the server returns HTTP 404, does fetch normally reject just because of that status? Explain why Q1 checks response.ok.
+
+END OF QUESTION PAPER
+</pre>
+</body>
+</html>

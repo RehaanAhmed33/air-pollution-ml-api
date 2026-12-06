@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CO Forecast and Anomaly Check</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#15202b;--mute:#5d6b7a;--line:#dfe4ea;--blue:#2a6fb0;--red:#c0392b;--green:#1e7b4f;--amber:#b7791f}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#171e26;--ink:#e8edf2;--mute:#9aa8b6;--line:#2a3440;--blue:#6ea8e6;--red:#ef7b6e;--green:#5fcf9a;--amber:#e3b05a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--mute);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+label{display:block;font-size:12px;color:var(--mute);margin:8px 0 2px}input{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.f{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}.hist{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button{padding:8px 14px;border-radius:6px;border:1px solid var(--blue);background:var(--blue);color:#fff;font:inherit;cursor:pointer}
+button.sec{background:transparent;color:var(--blue)}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.big{font-size:38px;font-weight:650;line-height:1.1}.unit{font-size:14px;color:var(--mute)}.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--green)}.warn{color:var(--red)}.note{color:var(--amber);font-size:13px}.mute{color:var(--mute);font-size:13px}svg{width:100%;height:auto;display:block}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+</style></head><body><main>
+<h1>CO forecast and anomaly check</h1>
+<p class="sub">One-hour-ahead forecast of CO(GT) from the previous hours' readings, with a check for whether an observed value is unusual compared with the model.</p>
+<div class="grid">
+<section class="card"><h2>Inputs</h2>
+ <label for="ts">Hour to forecast</label><input id="ts" type="datetime-local" step="3600">
+ <label>CO(GT) mg/m³ for the previous 12 hours (oldest → most recent; leave blank if missing, at least the last 6 required)</label>
+ <div class="hist" id="hist"></div>
+ <label>Sensor and weather readings from the previous hour</label><div class="f" id="prev"></div>
+ <label for="act">Observed CO at the forecast hour (optional, for anomaly check)</label><input id="act" type="number" step="0.1" placeholder="mg/m³">
+ <div class="btns"><button id="bp">Predict</button><button id="ba" class="sec">Check anomaly</button><button id="bs" class="sec">Load real example</button></div>
+ <div class="err" id="err" role="alert"></div>
+</section>
+<section class="card"><h2>Result</h2><div id="res" class="mute">Load an example or enter values, then press Predict.</div>
+ <div id="chart" style="margin-top:12px"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h2>Model</h2><div id="info" class="mute">Loading…</div></section>
+</div></main>
+<script>
+const PREV=["PT08.S1(CO)","PT08.S2(NMHC)","PT08.S3(NOx)","PT08.S4(NO2)","PT08.S5(O3)","C6H6(GT)","NOx(GT)","NO2(GT)","T","RH","AH"];
+const $=id=>document.getElementById(id);
+$("hist").innerHTML=Array.from({length:12},(_,i)=>`<input type="number" step="0.1" aria-label="CO ${12-i} hours before" placeholder="t-${12-i}" data-h>`).join("");
+$("prev").innerHTML=PREV.map(k=>`<div><label>${k}</label><input type="number" step="any" data-k="${k}"></div>`).join("");
+const hv=()=>[...document.querySelectorAll("[data-h]")].map(e=>e.value===""?null:parseFloat(e.value));
+const pv=()=>{const o={};document.querySelectorAll("[data-k]").forEach(e=>{if(e.value!=="")o[e.dataset.k]=parseFloat(e.value)});return o};
+const body=()=>({timestamp:$("ts").value,co_history:hv(),prev_hour:pv()});
+async function call(path,payload){$("err").textContent="";const r=await fetch(path,{method:payload?"POST":"GET",headers:{"Content-Type":"application/json"},body:payload?JSON.stringify(payload):undefined});
+ const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:JSON.stringify(j.detail));return j}
+function chart(hist,pred,act){const pts=hist.map((v,i)=>[i-hist.length,v]).filter(p=>p[1]!==null);pts.push([0,pred]);const all=pts.map(p=>p[1]).concat(act!=null?[act]:[]);
+ const W=480,H=180,m=30,mx=Math.max(...all)*1.1||1,x=i=>m+(i+hist.length)/hist.length*(W-m-20),y=v=>H-20-v/mx*(H-40);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Recent CO readings and forecast">`;
+ [0,.5,1].forEach(f=>{const v=mx*f;s+=`<line x1="${m}" x2="${W-20}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${m-4}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">${v.toFixed(1)}</text>`});
+ const h=pts.slice(0,-1);s+=`<polyline fill="none" stroke="var(--blue)" stroke-width="2" points="${h.map(p=>x(p[0])+","+y(p[1])).join(" ")}"/>`;
+ const l=h[h.length-1];s+=`<line x1="${x(l[0])}" y1="${y(l[1])}" x2="${x(0)}" y2="${y(pred)}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 3"/>`;
+ s+=`<circle cx="${x(0)}" cy="${y(pred)}" r="5" fill="var(--card)" stroke="var(--blue)" stroke-width="2"/><text x="${x(0)-8}" y="${y(pred)-9}" text-anchor="end" font-size="11" fill="currentColor">forecast ${pred.toFixed(2)}</text>`;
+ if(act!=null)s+=`<circle cx="${x(0)}" cy="${y(act)}" r="5" fill="var(--red)"/><text x="${x(0)-8}" y="${y(act)+14}" text-anchor="end" font-size="11" fill="currentColor">observed ${act}</text>`;
+ s+=`<text x="${W-20}" y="${H-4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">hours (right edge = forecast hour)</text></svg>`;$("chart").innerHTML=s}
+function show(r){let h=`<div class="big">${r.predicted_CO_mg_m3.toFixed(2)} <span class="unit">mg/m³ predicted CO at ${r.timestamp}</span></div>`;
+ (r.notes||[]).forEach(n=>h+=`<div class="note">⚠ ${n}</div>`);
+ if(r.severity){const bad=r.is_anomaly;h+=`<p><span class="pill ${bad?"warn":"ok"}">${bad?"▲ Unusual: "+r.severity:"✓ Normal"}</span> residual ${r.residual>0?"+":""}${r.residual} mg/m³, robust z = ${r.robust_z}</p><div class="mute">${r.caveat}</div>`}
+ $("res").className="";$("res").innerHTML=h;const hist=hv();chart(hist,r.predicted_CO_mg_m3,r.severity?r.actual_CO_mg_m3:null)}
+$("bp").onclick=async()=>{try{show(await call("/predict",body()))}catch(e){$("err").textContent=e.message}};
+$("ba").onclick=async()=>{try{const a=parseFloat($("act").value);if(isNaN(a))throw new Error("Enter the observed CO value first.");show(await call("/anomaly-check",{...body(),actual:a}))}catch(e){$("err").textContent=e.message}};
+$("bs").onclick=async()=>{try{const s=await call("/sample?seed="+Math.floor(Math.random()*1e6));$("ts").value=s.timestamp.replace(" ","T").slice(0,16);
+ document.querySelectorAll("[data-h]").forEach((e,i)=>e.value=s.co_history[i]);document.querySelectorAll("[data-k]").forEach(e=>e.value=s.prev_hour[e.dataset.k]);$("act").value=s.actual_CO}catch(e){$("err").textContent=e.message}};
+call("/model-info").then(i=>$("info").innerHTML=`${i.model}<br>Target ${i.target}, ${i.horizon}, ${i.n_features} features. Trained through ${i.trained_through}. Anomaly rule: |robust z| > ${i.anomaly_threshold_robust_z}.`).catch(()=>$("info").textContent="unavailable");
+</script></body></html>

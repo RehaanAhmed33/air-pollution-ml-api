@@ -1,0 +1,26 @@
+[
+    {
+        "id": 101,
+        "name": "Rahul",
+        "department": "CSE",
+        "marks": 85
+    },
+    {
+        "id": 102,
+        "name": "Priya",
+        "department": "ECE",
+        "marks": 90
+    },
+    {
+        "id": 103,
+        "name": "Kiran",
+        "department": "IT",
+        "marks": 78
+    },
+    {
+        "id": 104,
+        "name": "Sneha",
+        "department": "CSE",
+        "marks": 95
+    }
+]

@@ -26,7 +26,7 @@ from station_notes_db import create_note, update_note, delete_note, read_notes, 
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / 'web'
-VERSION = '5.3.0-government-archive-auto-readings'
+VERSION = '5.3.2-government-public-archive'
 
 app = FastAPI(title='Government Air Pollution Intelligence API', version=VERSION,
               description='Integration layer between the HTML dashboard and existing project services.')
@@ -71,8 +71,10 @@ def _check_coords(lat: float, lon: float):
 
 @app.get('/api/health')
 def health():
+    archive = wd.db_status()
+    # `mysql` retained for backwards compatibility with older frontend code.
     return {'status': 'ok', 'version': VERSION, 'time_utc': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-            'mysql': wd.db_status()}
+            'mode': 'public-read-only', 'archive': archive, 'mysql': archive}
 
 
 @app.get('/api/system/status')
@@ -241,6 +243,9 @@ class NoteUpdate(BaseModel):
 
 @app.get('/api/notes')
 def list_notes(station_id: Optional[int] = None):
+    if wd.public_demo_enabled():
+        return {'notes': [], 'categories': list(CATEGORIES), 'read_only': True,
+                'message': 'Public demo does not store or accept investigation notes.'}
     with wd.database() as con:
         rows = read_notes(con, station_id)
     return {'notes': wd.plain(rows), 'categories': list(CATEGORIES)}
@@ -248,6 +253,8 @@ def list_notes(station_id: Optional[int] = None):
 
 @app.post('/api/notes', status_code=201)
 def add_note(body: NoteIn):
+    if wd.public_demo_enabled():
+        raise HTTPException(403, 'Investigation notes are disabled in the public read-only demo.')
     with wd.database() as con:
         new_id = create_note(con, body.station_id, body.category, body.note)
     return {'id': new_id, 'message': 'Note saved.'}
@@ -255,6 +262,8 @@ def add_note(body: NoteIn):
 
 @app.put('/api/notes/{note_id}')
 def edit_note(note_id: int, body: NoteUpdate):
+    if wd.public_demo_enabled():
+        raise HTTPException(403, 'Investigation notes are disabled in the public read-only demo.')
     with wd.database() as con:
         if not update_note(con, note_id, body.category, body.note):
             raise HTTPException(404, 'Note not found.')
@@ -263,6 +272,8 @@ def edit_note(note_id: int, body: NoteUpdate):
 
 @app.delete('/api/notes/{note_id}')
 def remove_note(note_id: int):
+    if wd.public_demo_enabled():
+        raise HTTPException(403, 'Investigation notes are disabled in the public read-only demo.')
     with wd.database() as con:
         if not delete_note(con, note_id):
             raise HTTPException(404, 'Note not found.')
@@ -276,4 +287,4 @@ app.mount('/web', StaticFiles(directory=WEB), name='web')
 
 @app.get('/')
 def index():
-    return FileResponse(WEB / 'index.html')
+    return FileResponse(WEB / 'index.html', headers={'Cache-Control': 'no-store, max-age=0'})

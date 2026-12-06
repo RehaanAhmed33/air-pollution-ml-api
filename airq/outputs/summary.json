@@ -1,0 +1,238 @@
+{
+ "report": {
+  "shape": [
+   9357,
+   14
+  ],
+  "start": "2004-03-10 18:00:00",
+  "end": "2005-04-04 14:00:00",
+  "duplicate_rows": 0,
+  "duplicate_timestamps": 0,
+  "hourly_steps_regular": true,
+  "sentinel_-200_counts": {
+   "CO(GT)": 1683,
+   "PT08.S1(CO)": 366,
+   "NMHC(GT)": 8443,
+   "C6H6(GT)": 366,
+   "PT08.S2(NMHC)": 366,
+   "NOx(GT)": 1639,
+   "PT08.S3(NOx)": 366,
+   "NO2(GT)": 1642,
+   "PT08.S4(NO2)": 366,
+   "PT08.S5(O3)": 366,
+   "T": 366,
+   "RH": 366,
+   "AH": 366
+  },
+  "sentinel_-200_pct": {
+   "CO(GT)": 18.0,
+   "PT08.S1(CO)": 3.9,
+   "NMHC(GT)": 90.2,
+   "C6H6(GT)": 3.9,
+   "PT08.S2(NMHC)": 3.9,
+   "NOx(GT)": 17.5,
+   "PT08.S3(NOx)": 3.9,
+   "NO2(GT)": 17.5,
+   "PT08.S4(NO2)": 3.9,
+   "PT08.S5(O3)": 3.9,
+   "T": 3.9,
+   "RH": 3.9,
+   "AH": 3.9
+  },
+  "rows_all_sensors_missing": 366,
+  "target": "CO(GT)",
+  "target_missing_pct": 18.0,
+  "longest_CO_gap_hours": 173,
+  "n_CO_gaps": 187
+ },
+ "eda": {
+  "CO_describe": {
+   "count": 7674.0,
+   "mean": 2.153,
+   "std": 1.453,
+   "min": 0.1,
+   "25%": 1.1,
+   "50%": 1.8,
+   "75%": 2.9,
+   "max": 11.9
+  },
+  "corr_with_CO": {
+   "C6H6(GT)": 0.931,
+   "PT08.S2(NMHC)": 0.916,
+   "PT08.S1(CO)": 0.879,
+   "PT08.S5(O3)": 0.854,
+   "NOx(GT)": 0.795,
+   "NO2(GT)": 0.684,
+   "PT08.S4(NO2)": 0.631,
+   "AH": 0.049,
+   "RH": 0.049,
+   "T": 0.022,
+   "PT08.S3(NOx)": -0.703
+  },
+  "peak_hours": {
+   "19": 3.73,
+   "20": 3.47,
+   "18": 3.44
+  },
+  "monthly_mean_CO": {
+   "2004-03": 2.29,
+   "2004-04": 2.3,
+   "2004-05": 1.94,
+   "2004-06": 1.9,
+   "2004-07": 1.78,
+   "2004-08": 1.28,
+   "2004-09": 2.16,
+   "2004-10": 2.72,
+   "2004-11": 2.69,
+   "2004-12": 2.75,
+   "2005-01": 2.14,
+   "2005-02": 2.1,
+   "2005-03": 2.04,
+   "2005-04": 1.21
+  },
+  "CO_skew": 1.37
+ },
+ "split": {
+  "train": {
+   "rows": 3891,
+   "start": "2004-03-11 00:00:00",
+   "end": "2004-11-21 02:00:00"
+  },
+  "validation": {
+   "rows": 1297,
+   "start": "2004-11-21 03:00:00",
+   "end": "2005-02-01 10:00:00"
+  },
+  "test": {
+   "rows": 1297,
+   "start": "2005-02-01 11:00:00",
+   "end": "2005-04-04 14:00:00"
+  }
+ },
+ "features": {
+  "n_features": 28,
+  "usable_rows": 6485,
+  "dropped_rows": 2872,
+  "features": [
+   "CO_lag1",
+   "CO_lag2",
+   "CO_lag3",
+   "CO_lag6",
+   "CO_rollmean3",
+   "CO_rollstd3",
+   "CO_rollmean6",
+   "CO_rollstd6",
+   "CO_rollmean12",
+   "CO_rollstd12",
+   "PT08.S1(CO)_lag1",
+   "PT08.S2(NMHC)_lag1",
+   "PT08.S3(NOx)_lag1",
+   "PT08.S4(NO2)_lag1",
+   "PT08.S5(O3)_lag1",
+   "C6H6(GT)_lag1",
+   "NOx(GT)_lag1",
+   "NO2(GT)_lag1",
+   "T_lag1",
+   "RH_lag1",
+   "AH_lag1",
+   "hour",
+   "dayofweek",
+   "month",
+   "day",
+   "is_weekend",
+   "hour_sin",
+   "hour_cos"
+  ]
+ },
+ "best_model": "HistGradientBoosting (XGBoost substitute)",
+ "best_params": {
+  "max_iter": 300,
+  "learning_rate": 0.03,
+  "max_leaf_nodes": 8,
+  "l2_regularization": 0
+ },
+ "performance": [
+  {
+   "Model": "Persistence baseline (CO[t-1])",
+   "Val RMSE": 0.8853,
+   "MAE": 0.5222,
+   "MSE": 0.6461,
+   "RMSE": 0.8038,
+   "R2": 0.6118
+  },
+  {
+   "Model": "Linear Regression",
+   "Val RMSE": 0.8141,
+   "MAE": 0.4344,
+   "MSE": 0.3783,
+   "RMSE": 0.6151,
+   "R2": 0.7727
+  },
+  {
+   "Model": "Random Forest",
+   "Val RMSE": 0.8069,
+   "MAE": 0.4043,
+   "MSE": 0.3368,
+   "RMSE": 0.5804,
+   "R2": 0.7976
+  },
+  {
+   "Model": "Gradient Boosting",
+   "Val RMSE": 0.816,
+   "MAE": 0.4337,
+   "MSE": 0.3704,
+   "RMSE": 0.6086,
+   "R2": 0.7775
+  },
+  {
+   "Model": "HistGradientBoosting (XGBoost substitute)",
+   "Val RMSE": 0.7838,
+   "MAE": 0.3909,
+   "MSE": 0.3174,
+   "RMSE": 0.5634,
+   "R2": 0.8093
+  }
+ ],
+ "top_features": {
+  "CO_lag1": 0.6997,
+  "hour_sin": 0.0691,
+  "hour_cos": 0.0672,
+  "PT08.S1(CO)_lag1": 0.0647,
+  "PT08.S2(NMHC)_lag1": 0.0557,
+  "hour": 0.0249,
+  "NOx(GT)_lag1": 0.021,
+  "dayofweek": 0.0149,
+  "CO_lag2": 0.0117,
+  "CO_lag6": 0.0079
+ },
+ "residual": {
+  "median": -0.06828752268332172,
+  "mad": 0.23863327117380706,
+  "std": 0.5636110242328551,
+  "skew": 0.9993424201493888,
+  "kurtosis": 3.102977697908568,
+  "corr_abs_resid_vs_pred": 0.4846581584342479
+ },
+ "anomalies": {
+  "n_test": 1297,
+  "n_flagged": 69,
+  "pct": 5.32,
+  "by_severity": {
+   "moderate": 52,
+   "high": 16,
+   "extreme": 1,
+   "normal": 0
+  },
+  "by_direction": {
+   "higher than expected": 54,
+   "lower than expected": 15
+  },
+  "n_episodes": 52,
+  "episode_classes": {
+   "Candidate genuine pollution episode (unconfirmed)": 25,
+   "Unexplained unusual observation": 23,
+   "Possible data limitation": 2,
+   "Mixed: corroborated by other channels but data-limitation caveats": 2
+  }
+ }
+}

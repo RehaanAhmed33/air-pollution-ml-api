@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Directory - Fetch API Practical</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="wrap">
+    <header><h1>🎓 Student Directory</h1><p>Fetched from REST API using JavaScript Fetch API</p></header>
+    <section class="toolbar">
+      <button id="loadStudents">Load All Students</button>
+      <label for="studentId">Find by Student ID</label>
+      <input id="studentId" type="number" placeholder="e.g. 102">
+      <button id="findStudent">Get Student</button>
+    </section>
+    <p id="status" role="status">Click “Load All Students” to begin.</p>
+    <section id="studentCards" class="cards" aria-live="polite"></section>
+  </main>
+</body>
+</html>

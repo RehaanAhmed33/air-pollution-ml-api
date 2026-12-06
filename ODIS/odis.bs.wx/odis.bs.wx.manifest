@@ -1,0 +1,5 @@
+<assembly xmlns='urn:schemas-microsoft-com:asm.v1' manifestVersion="1.0">
+  <assemblyIdentity type="win32" processorArchitecture="AMD64" name="odis.bs.wx" version="1.0.0.0"/>
+  <file name="wxbase32u_vc_x64_custom.dll"/>
+  <file name="wxmsw32u_core_vc_x64_custom.dll"/>
+</assembly>

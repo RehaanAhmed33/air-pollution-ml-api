@@ -1,0 +1,1 @@
+This directory contains summary outputs from **the uploaded `test_predictions.csv`** and uploaded historical episode files only. They are NOT certified as results from your final Random Forest pipeline. Re-run `evaluate_saved_results.py` on your Windows machine using `test_predictions_final.csv` and `anomaly_episodes_final.csv` for the final project report.

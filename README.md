@@ -1,3 +1,22 @@
+# Air Pollution Intelligence — Public Government Dashboard V1.1
+
+**V1.1:** Fixed Render database status and browser cache. The public dashboard
+always uses the read-only bundled government station archive (570 stations,
+3,990 imported pollutant rows), without requiring MySQL on the server or visitors'
+computers. External modelled pollutant readings still require Open-Meteo/CAMS.
+
+Start with `README_PUBLIC_RENDER.md` for instructions to update the existing
+`government-public-render` branch safely. Original local Government V5.3 and
+the existing ML API `main` branch remain unchanged.
+
+# Air Pollution Intelligence — Public Web Demo
+
+**Government Final V5.3 · Render edition (read-only archived data, no MySQL required)**
+
+See **[README_PUBLIC_RENDER.md](README_PUBLIC_RENDER.md)** for exact GitHub branch commands and Render Web Service settings. Public users can browse the Government dashboard, select archived stations nationwide, view modelled pollution trends, request experimental PM2.5 XGBoost forecasts, inspect historic anomaly/SHAP outputs, and export station snapshots. Investigation-note editing is **disabled** because the public demo has no authentication.
+
+**The original college V5.3 with local MySQL CRUD remains separate** on the `government-final-v5.3` branch.
+
 # Air Pollution Intelligence — Government Final V5.2
 
 **Current build:** V5.2 merges Air Quality & Sources into Government Overview and replaces misleading single-dot archived charts with one-pollutant historical *modelled* lines plus a distinct raw archived snapshot value. See `README_CHANGES_V5_2.md` and `FINAL_QA_CHECKLIST_V5_2.md`. It preserves all V5.1 fixes.

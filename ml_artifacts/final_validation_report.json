@@ -1,0 +1,31 @@
+{
+  "original_cleaned_csv_rows": 786399,
+  "valid_source_rows": 786399,
+  "invalid_dates": 0,
+  "invalid_coordinates": 0,
+  "duplicate_rows": 0,
+  "repeated_site_hours": 0,
+  "missing_hour_positions": 1,
+  "locations": 28,
+  "missing_original_source_records": null,
+  "forecast_features": 32,
+  "training_pairs": 570211,
+  "fitted_training_sample": 150000,
+  "validation_pairs": 97848,
+  "test_pairs": 118311,
+  "test_MAE": 1.7821153611606693,
+  "test_RMSE": 3.920064721967866,
+  "test_R2": 0.9785344940092829,
+  "previous_detector_flags": 426,
+  "improved_detector_flags": 407,
+  "improved_episode_count": 385,
+  "may_anomaly_rate_percent": 0.7815611310234967,
+  "traffic_analysis_city_days": 4930,
+  "traffic_change_correlations": {
+    "NO2_ugm3": 0.57056253752992,
+    "CO_ugm3": 0.32490606807072153,
+    "Wind_Speed_10m_kmh": 0.060784598399814475,
+    "Humidity_Percent": 0.14845372538289417
+  },
+  "limitation": "Anomaly flags are not independently verified environmental incidents."
+}
